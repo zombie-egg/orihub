@@ -1,3 +1,18 @@
+/* Both H5 entries share this layout. Keep normal browser pinch zoom. */
+:root {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  --page-pad: clamp(10px, 3.6vw, 18px);
+  --card-pad: clamp(10px, min(3.6vw, 1.7vh), 16px);
+  --page-width: 540px;
+  --stack-gap: clamp(8px, 1.5vh, 14px);
+  --van-dialog-width: min(90vw, 340px);
+  --van-dialog-small-screen-width: 92vw;
+}
+button {
+  transition-property:
+    color, background-color, border-color, box-shadow, opacity;
+}
 body {
   background: #e8edf4;
 }
@@ -5,48 +20,62 @@ body {
 .van-tabbar,
 .van-nav-bar--fixed,
 .van-popup--bottom {
-  max-width: 480px;
+  width: 100%;
+  max-width: var(--page-width);
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
   margin: 0 auto;
   left: 0;
   right: 0;
 }
 #app {
   background: #f5f7fb;
+  min-height: 100vh;
   min-height: 100dvh;
   --van-cell-group-inset-padding: 0;
   --van-button-primary-background: #205fff;
-  --van-tabbar-height: 59px;
+  --van-tabbar-height: clamp(48px, 6.5vh, 54px);
+  --van-tabbar-item-icon-size: clamp(19px, 5vw, 22px);
+  --van-nav-bar-height: clamp(44px, 6vh, 48px);
+  --van-tabs-line-height: clamp(38px, 5vh, 44px);
+  --van-tab-font-size: clamp(13px, 3.5vw, 14px);
+  --van-empty-image-size: clamp(90px, 24vh, 150px);
   --van-cell-font-size: 14px;
   --van-field-label-width: 5.4em;
-  --van-cell-vertical-padding: 13px;
+  --van-cell-vertical-padding: clamp(10px, 1.35vh, 12px);
+  --van-cell-horizontal-padding: var(--card-pad);
   --van-cell-group-inset-radius: 14px;
-  --van-button-default-height: 46px;
+  --van-button-default-height: 44px;
   --van-button-radius: 12px;
   --van-tabs-bottom-bar-color: #205fff;
   --van-nav-bar-icon-color: #1b2e4a;
 }
 .mobile-head {
-  padding: calc(19px + env(safe-area-inset-top)) 18px 14px;
+  padding: calc(4px + env(safe-area-inset-top, 0px)) var(--page-pad) 0;
+  gap: 6px;
 }
 .mobile-head .brand {
-  --brand-width: 127px;
+  --brand-width: clamp(88px, 28vw, 124px);
 }
 .mobile-head button {
-  font-size: 14px;
+  min-height: 44px;
+  min-width: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
 }
 .app-wrapper {
   position: relative;
-  padding: 8px 16px 16px;
+  padding: 4px var(--page-pad) var(--stack-gap);
+  overflow-wrap: anywhere;
   width: 100%;
 }
 .van-nav-bar__placeholder + .app-wrapper {
-  padding-top: 16px;
+  padding-top: var(--stack-gap);
 }
 .sync {
   font-size: 11px;
   color: #748199;
   text-align: center;
-  padding: 4px 0 calc(22px + env(safe-area-inset-bottom));
+  padding: 4px 0 var(--stack-gap);
 }
 .sync .dot {
   background: currentColor;
@@ -54,20 +83,20 @@ body {
   vertical-align: middle;
 }
 h1 {
-  font-size: 23px;
+  font-size: clamp(18px, 5.3vw, 22px);
   letter-spacing: -0.6px;
 }
 h2 {
-  font-size: 18px;
+  font-size: clamp(16px, 4.3vw, 18px);
 }
 h3 {
-  font-size: 16px;
+  font-size: clamp(14px, 4vw, 16px);
 }
 p {
   line-height: 1.65;
 }
 .section {
-  margin: 24px 0 12px;
+  margin: clamp(14px, 2.4vh, 21px) 0 var(--stack-gap);
 }
 .section button,
 .section a {
@@ -82,8 +111,8 @@ p {
   text-align: left;
   background: #1e5af1;
   color: white;
-  padding: 20px;
-  border-radius: 20px;
+  padding: var(--card-pad) var(--page-pad);
+  border-radius: clamp(14px, 4.2vw, 20px);
   box-shadow: 0 7px 18px #195fe51e;
 }
 .hero:after {
@@ -104,36 +133,51 @@ p {
   color: #dfebff;
 }
 .hero h1 {
-  margin: 14px 0 7px;
+  margin: var(--stack-gap) 0 5px;
+  line-height: 1.25;
 }
 .hero p {
   font-size: 13px;
-  max-width: 70%;
+  line-height: 1.5;
   color: #f0f5ff;
 }
 .hero .art {
   position: absolute;
-  right: 14px;
-  bottom: 10px;
+  width: min(27%, 106px);
+  height: auto;
+  right: 3%;
+  bottom: 7%;
+  pointer-events: none;
+}
+.hero:has(.art) :is(h1, p) {
+  max-width: 70%;
+}
+.hero > small {
+  display: block;
+  overflow-wrap: anywhere;
 }
 .services {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--stack-gap);
+  margin-top: var(--stack-gap);
 }
 .service {
   display: grid;
   justify-items: start;
   text-align: left;
-  gap: 6px;
-  padding: 16px;
-  border-radius: 16px;
+  gap: 5px;
+  padding: var(--card-pad);
+  border-radius: 14px;
 }
 .service i {
-  padding: 10px;
-  border-radius: 13px;
-  margin-bottom: 6px;
+  padding: 8px;
+  border-radius: 11px;
+  margin-bottom: 2px;
+}
+.service svg {
+  width: clamp(19px, 5.4vw, 23px);
+  height: auto;
 }
 .service:disabled {
   opacity: 0.5;
@@ -145,12 +189,23 @@ p {
   display: block;
   width: 100%;
   text-align: left;
-  padding: 16px;
-  margin: 10px 0;
+  padding: var(--card-pad);
+  margin: var(--stack-gap) 0;
+}
+.app-wrapper > .block:last-child {
+  margin-bottom: 0;
+}
+.block .bar > :first-child,
+.block .bar .flex > b {
+  min-width: 0;
+}
+.block .bar > :last-child:not(:only-child) {
+  flex-shrink: 0;
+  max-width: 52%;
 }
 .block .bar + .bar,
 .block h3 {
-  margin-top: 12px;
+  margin-top: clamp(6px, 1vh, 10px);
 }
 .block p {
   color: #586b87;
@@ -164,7 +219,7 @@ p {
 .actions {
   display: grid;
   gap: 10px;
-  margin-top: 16px;
+  margin-top: var(--stack-gap);
 }
 .van-cell-group {
   margin-bottom: 12px !important;
@@ -235,13 +290,13 @@ p {
   font-weight: 700;
 }
 .screen-title {
-  margin: 8px 0 16px;
+  margin: 4px 0 var(--stack-gap);
 }
 .warn {
   color: #b85e0e !important;
 }
 .sub {
-  margin: 8px 0 16px;
+  margin: 4px 0 var(--stack-gap);
   color: #5c6d87;
   font-size: 13px;
 }
@@ -251,16 +306,111 @@ p {
 .mobile-head .address-trigger {
   min-width: 0;
   gap: 5px;
-  margin-left: 12px;
-  max-width: 58%;
+  max-width: 68%;
   font-size: 13px;
   font-weight: 600;
-}
-.address-trigger .van-icon {
-  flex: none;
 }
 .address-trigger .addr-short {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Keep the action and account fields readable without focus zoom on iOS. */
+@supports (-webkit-touch-callout: none) {
+  body input.van-field__control,
+  body textarea.van-field__control,
+  .app-wrapper select,
+  body .ori-search input {
+    font-size: 16px;
+  }
+  body .van-field__control::placeholder {
+    font-size: 14px;
+  }
+}
+.van-dialog {
+  max-height: 92dvh;
+  overflow-y: auto;
+}
+.mobile-head .van-icon {
+  flex: none;
+}
+.app-wrapper .van-cell__title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.app-wrapper
+  .van-cell__title:not(.van-field__label):has(+ .van-cell__value:empty) {
+  flex: 1 1 auto;
+}
+@media (max-width: 359px), (max-height: 740px) {
+  .service {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 6px 8px;
+  }
+  .service small {
+    grid-column: 1 / -1;
+  }
+  .service i {
+    margin: 0;
+    padding: 6px;
+  }
+  .hero .art {
+    width: min(25%, 86px);
+  }
+  .hero p,
+  .block p {
+    font-size: 12px;
+  }
+  .mobile-head .address-trigger {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .screen-title {
+    margin: 0;
+  }
+  .sync {
+    padding: 0 0 4px;
+  }
+  .schedule-list .block:last-child {
+    margin-bottom: 0;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  :root {
+    --page-width: 760px;
+    --page-pad: 14px;
+  }
+  .hero .art {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .hero:has(.art) p br {
+    display: none;
+  }
+  .hero:has(.art) p br + span {
+    margin-left: 12px;
+  }
+  .hero:has(.art) p {
+    max-width: calc(100% - 106px);
+  }
+  .services + .section {
+    margin-top: 10px;
+  }
+  .schedule-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+    gap: var(--stack-gap);
+  }
+  .schedule-list .block {
+    margin: 0;
+  }
+  .van-tabbar-item {
+    flex-direction: row;
+    gap: 6px;
+  }
+  .van-tabbar-item__icon {
+    margin: 0;
+  }
 }

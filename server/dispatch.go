@@ -69,6 +69,14 @@ func (e engine) finishStop(r *Route) {
 	save(e.tx, r)
 	e.replan(r)
 }
+
+// The indoor leg is simulated without publishing private room numbers in the graph.
+func indoorSeconds(task Task, node Node) int {
+	if (task.Kind == "到门" || task.Kind == "补送") && node.Kind == "safe" {
+		return node.Seconds
+	}
+	return 0
+}
 func (e engine) replan(r *Route) {
 	g := e.graph()
 	start := e.box(r.Cabinet).Node
@@ -80,7 +88,7 @@ func (e engine) replan(r *Route) {
 	}
 	for _, t := range e.tasks(r) {
 		_, d := g.path(start, t.Node)
-		eta += int64(d)
+		eta += int64(d + indoorSeconds(t, g[t.Node]))
 		t.ETA = eta
 		save(e.tx, &t)
 		if t.OrderID != "" {
@@ -103,7 +111,7 @@ func (e engine) plan(items []Order, s *Schedule) []Task {
 		for _, n := range strings.Split(s.Stops, ",") {
 			empty := true
 			for _, o := range items {
-				if e.node(o.Destination).Parent == n {
+				if scheduleStop(e.node(o.Destination)) == n {
 					push(n, o.ID, "班次")
 					empty = false
 				}
@@ -137,7 +145,7 @@ func (e engine) choose(c *Cabinet, tasks []Task, wanted, run string) (*Robot, st
 		if !n.Safe || d >= 999999 || !g[c.Node].Safe || !g[c.Home].Safe {
 			return nil, "路线受阻或目标禁止停靠"
 		}
-		duration += d + e.r.Wait
+		duration += d + e.r.Wait + indoorSeconds(t, n)
 		energy += len(path)
 		start = t.Node
 	}
@@ -307,7 +315,7 @@ func (e engine) queue() {
 		if o.Kind == "waste" {
 			group := []Order{o}
 			for _, x := range pending {
-				if x.ID != o.ID && x.Kind == "waste" && x.Destination == o.Destination && x.Count+o.Count <= 8 {
+				if x.ID != o.ID && x.Kind == "waste" && x.Destination == o.Destination && x.Address == o.Address && x.Count+o.Count <= 8 {
 					group = append(group, x)
 					break
 				}

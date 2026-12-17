@@ -61,7 +61,7 @@ async function submit() {
   if (!selected.Available)
     return showFailToast('机器人暂未部署该区域，敬请期待')
   if (!selected.Destination)
-    return showFailToast('该房间暂未开通配送，请更换地址')
+    return showFailToast('该楼栋暂未开通配送，请更换楼栋')
   if (parcel && !consent.value) return showFailToast('请先同意取件授权')
   if (
     !parcel &&
@@ -98,7 +98,7 @@ async function submit() {
             : !dest.Available
               ? '机器人暂未部署该区域，敬请期待'
               : !dest.Destination
-                ? '该房间暂未开通配送，请更换地址'
+                ? '该楼栋暂未开通配送，请更换楼栋'
                 : parcel
                   ? '送达地址'
                   : '收运地址'

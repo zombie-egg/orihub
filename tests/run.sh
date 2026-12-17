@@ -36,5 +36,6 @@ if [ "${1:-}" != "api" ]; then
  start
  node tests/browser.mjs
  node tests/addresses.mjs
+ node tests/responsive.mjs
  stop
 fi

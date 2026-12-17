@@ -26,7 +26,9 @@ async function claim(o: any) {
   <div class="hero">
     <small>快递员工作台 · {{ s.userInfo.NickName }}</small>
     <h1>{{ pool.length }} 个可接任务</h1>
-    <p>取件后交接至指定柜体<br />由机器人完成到门配送</p>
+    <p>
+      <span>取件后交接至指定柜体</span><br /><span>由机器人完成到门配送</span>
+    </p>
     <Robot />
   </div>
   <div class="section bar">

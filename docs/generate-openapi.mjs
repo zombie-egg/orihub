@@ -80,7 +80,7 @@ const food = {
   ...region,
   Owner: 3,
   External: 'EXT-2026-01',
-  Destination: 'R1-A1',
+  Address: { Building: 'A栋', Floor: '9', Room: '908' },
   Count: 1,
   Tail: '9527',
 }
@@ -234,7 +234,7 @@ route('courier/commissions', '本人佣金')
 route('customer/orders', '快递代取或垃圾收运', {
   ...region,
   Kind: 'parcel',
-  Destination: 'R1-A1',
+  AddressID: '替换为本人常用地址 ID',
   Point: 'R1-P',
   Size: '小',
   Count: 1,

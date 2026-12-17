@@ -34,9 +34,10 @@ curl -N "$api/realtime/stream" -H "x-token: $token"
 
 ## 个人信息与常用地址
 
-通过 `POST /api/auth/nickname` 提交 `Name` 修改本人的显示姓名。客户快照中 `ServiceRegions` 是已开放且有启用机器人的区域 ID，`Addresses` 是当前账号的地址簿，`Selected` 表示正在使用，`Available` 表示区域覆盖，`Destination` 是与房间匹配的可用节点。
+通过 `POST /api/auth/nickname` 提交 `Name` 修改本人的显示姓名。客户快照中 `ServiceRegions` 是已开放且有启用机器人的区域 ID，`Addresses` 是当前账号的地址簿，`Selected` 表示正在使用，`Available` 表示区域覆盖，`Destination` 优先指向匹配的房间节点，未登记的房间指向本楼栋安全点。`ServiceBuildings` 按区域 ID 列出已开通楼栋。
 
 - `POST /api/auth/locate` 提交 `{"Address":{"Pin":[[110.04,18.51]]}}`，返回覆盖该点的区域 ID，无覆盖时返回空字符串。
 - `POST /api/auth/address` 提交 `{"Address":{"RegionID":"R1","Building":"A栋","Floor":"3","Room":"301","Place":"","Pin":[]}}`，编辑时附带 `Address.ID`。地图定位可带一个高德坐标点，手动选择区域时使用空数组。保存后自动选中。兼容之前按节点提交的请求。
 - `POST /api/auth/address-select` 与 `POST /api/auth/address-delete` 提交本人地址的 `ID`。删除当前地址后自动选择剩余可用地址。
-- 下单传入 `AddressID`。后端校验地址所有权、区域与坐标、启用机器人及楼栋房间节点。未匹配的房间只保存地址，不派单。已提交的订单保留原地址。
+- 下单传入 `AddressID`。后端校验地址所有权、区域与坐标、启用机器人及楼栋安全点。楼层可选，房间号必填，整栋开通后无需登记房间。已提交的订单保留原地址。
+- 模拟外卖在订单中传入 `"Address":{"Building":"A栋","Floor":"9","Room":"908"}`。已有房间节点仍支持通过 `Destination` 指定。

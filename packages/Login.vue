@@ -69,11 +69,32 @@ async function login() {
 </template>
 <style scoped>
 .login {
+  min-height: 100vh;
   min-height: 100dvh;
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   place-items: center;
   background: linear-gradient(162deg, #e3ecff, transparent 50%), #f6f8fc;
   padding: 24px;
+}
+.login:not(.desktop) {
+  padding: max(var(--page-pad), env(safe-area-inset-top, 0px)) var(--page-pad)
+    max(var(--page-pad), env(safe-area-inset-bottom, 0px));
+  --brand-width: clamp(116px, 35vw, 152px);
+}
+.login:not(.desktop) section {
+  padding: var(--stack-gap) 0;
+  width: min(92%, 360px);
+}
+.login:not(.desktop) h1 {
+  font-size: clamp(19px, 5.4vw, 23px);
+  margin: clamp(15px, 3.5vh, 30px) 0 5px;
+}
+.login:not(.desktop) form {
+  margin: clamp(14px, 2.6vh, 24px) 0;
+}
+.login:not(.desktop) .van-cell {
+  padding: var(--card-pad);
 }
 .desktop {
   background: linear-gradient(118deg, #0e1c37 0 48%, #eef3fc 48%);

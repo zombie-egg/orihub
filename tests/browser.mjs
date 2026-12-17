@@ -132,9 +132,14 @@ try {
   await dialog.locator('.el-select').last().click()
   await a
     .locator('.el-select-dropdown__item:visible')
-    .filter({ hasText: '201' })
+    .filter({ hasText: 'B栋' })
     .first()
     .click()
+  await dialog
+    .locator('.el-form-item')
+    .filter({ hasText: '房间号' })
+    .locator('input')
+    .fill('812')
   await hit(a, '确认提交')
   await a.getByPlaceholder('手机尾号').fill('9527')
   await hit(a, '核验并开门')

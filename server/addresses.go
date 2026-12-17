@@ -58,18 +58,83 @@ func inService(regions []Region, a SavedAddress) bool {
 	}
 	return false
 }
-func addressNode(a SavedAddress, nodes []Node) string {
-	match := ""
+
+// A building's safe stop serves all its rooms. Only an exact match may
+// replace the building stop with a more detailed route.
+func buildingKey(name string) string {
+	return strings.ToLower(strings.Join(strings.Fields(name), ""))
+}
+
+func buildingStop(n Node) bool {
+	return n.Kind == "safe" && n.Safe && !n.Blocked && buildingKey(n.Building) != ""
+}
+
+func serviceBuildings(nodes []Node) map[string][]string {
+	result := map[string][]string{}
+	seen := map[string]bool{}
 	for _, n := range nodes {
-		if n.RegionID == a.RegionID && n.Kind == "room" && n.Safe && !n.Blocked &&
-			strings.EqualFold(strings.TrimSpace(n.Building), a.Building) && (a.Floor == "" || a.Floor == n.Floor) && strings.EqualFold(strings.TrimSpace(n.Name), a.Room) {
-			if match != "" {
-				return ""
-			}
-			match = n.ID
+		if !buildingStop(n) {
+			continue
+		}
+		key := n.RegionID + "\x00" + buildingKey(n.Building)
+		if !seen[key] {
+			result[n.RegionID] = append(result[n.RegionID], strings.TrimSpace(n.Building))
+			seen[key] = true
 		}
 	}
-	return match
+	return result
+}
+
+func addressNode(a SavedAddress, nodes []Node) string {
+	var stop Node
+	key := buildingKey(a.Building)
+	exact := ""
+	count := 0
+	for _, n := range nodes {
+		if n.RegionID != a.RegionID || buildingKey(n.Building) != key {
+			continue
+		}
+		if buildingStop(n) {
+			// Stable across snapshots and checkout, even if the database order changes.
+			sameFloor := a.Floor != "" && n.Floor == a.Floor
+			bestFloor := a.Floor != "" && stop.Floor == a.Floor
+			if stop.ID == "" || (sameFloor && !bestFloor) || (sameFloor == bestFloor && n.ID < stop.ID) {
+				stop = n
+			}
+		}
+		if n.Kind == "room" && (a.Floor == "" || n.Floor == a.Floor) && strings.EqualFold(strings.TrimSpace(n.Name), a.Room) {
+			count++
+			exact = n.ID
+		}
+	}
+	if stop.ID == "" {
+		return ""
+	}
+	if count == 1 {
+		return exact
+	}
+	return stop.ID
+}
+
+func scheduleStop(n *Node) string {
+	if n.Kind == "safe" {
+		return n.ID
+	}
+	return n.Parent
+}
+
+func (a *SavedAddress) normalizeUnit() {
+	a.Building = field(a.Building, 40, true)
+	a.Room = field(a.Room, 40, true)
+	a.Floor = strings.TrimSuffix(field(a.Floor, 12, false), "层")
+}
+
+func (a SavedAddress) display() string {
+	parts := []string{a.Building}
+	if a.Floor != "" {
+		parts = append(parts, a.Floor+"层")
+	}
+	return strings.Join(append(parts, a.Room), " ")
 }
 func book(tx *gorm.DB, u *SysUser, regions []Region, nodes []Node) []addressView {
 	items := []addressView{}
@@ -145,17 +210,15 @@ func addressAction(tx *gorm.DB, u *SysUser, action string, x Input) any {
 	}
 	if x.Destination != "" && a.ID == "" {
 		n := get[Node](tx, x.Destination)
-		need(n.RegionID == x.RegionID && n.Kind == "room" && n.Safe && !n.Blocked, "请选择开放区域的房间")
+		need(n.RegionID == x.RegionID && n.Kind == "room" && n.Safe && !n.Blocked, "请选择有效的地址节点")
 		a = SavedAddress{RegionID: n.RegionID, Building: n.Building, Room: n.Name, Floor: n.Floor}
 	}
 	need(inService(regions, a), outside)
 	a.Owner = u.ID
-	a.Building = field(a.Building, 40, true)
-	a.Room = field(a.Room, 40, true)
-	a.Floor = strings.TrimSuffix(field(a.Floor, 12, false), "层")
+	a.normalizeUnit()
 	a.Place = field(a.Place, 100, false)
 	for _, other := range rows[SavedAddress](tx, "owner=? AND region_id=?", u.ID, a.RegionID) {
-		if strings.EqualFold(other.Building, a.Building) && other.Floor == a.Floor && strings.EqualFold(other.Room, a.Room) && other.Place == a.Place && other.ID != a.ID {
+		if buildingKey(other.Building) == buildingKey(a.Building) && other.Floor == a.Floor && strings.EqualFold(other.Room, a.Room) && other.Place == a.Place && other.ID != a.ID {
 			if x.Destination != "" {
 				a.ID = other.ID
 				break

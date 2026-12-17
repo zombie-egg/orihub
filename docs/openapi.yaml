@@ -1209,7 +1209,7 @@
                   "Kind": {
                     "type": "string"
                   },
-                  "Destination": {
+                  "AddressID": {
                     "type": "string"
                   },
                   "Point": {
@@ -1232,7 +1232,7 @@
               "example": {
                 "RegionID": "R1",
                 "Kind": "parcel",
-                "Destination": "R1-A1",
+                "AddressID": "替换为本人常用地址 ID",
                 "Point": "R1-P",
                 "Size": "小",
                 "Count": 1,
@@ -2095,8 +2095,8 @@
                   "External": {
                     "type": "string"
                   },
-                  "Destination": {
-                    "type": "string"
+                  "Address": {
+                    "type": "object"
                   },
                   "Count": {
                     "type": "integer"
@@ -2110,7 +2110,11 @@
                 "RegionID": "R1",
                 "Owner": 3,
                 "External": "EXT-2026-01",
-                "Destination": "R1-A1",
+                "Address": {
+                  "Building": "A栋",
+                  "Floor": "9",
+                  "Room": "908"
+                },
                 "Count": 1,
                 "Tail": "9527"
               }
@@ -2455,7 +2459,7 @@
                 "RegionID": "R1",
                 "Schedule": {
                   "Name": "临时班次",
-                  "Start": 1797518749,
+                  "Start": 1797519513,
                   "Capacity": 6,
                   "Reserve": 600,
                   "Robot": "OR-104",
@@ -4756,8 +4760,8 @@
                   "External": {
                     "type": "string"
                   },
-                  "Destination": {
-                    "type": "string"
+                  "Address": {
+                    "type": "object"
                   },
                   "Count": {
                     "type": "integer"
@@ -4771,7 +4775,11 @@
                 "RegionID": "R1",
                 "Owner": 3,
                 "External": "EXT-2026-01",
-                "Destination": "R1-A1",
+                "Address": {
+                  "Building": "A栋",
+                  "Floor": "9",
+                  "Room": "908"
+                },
                 "Count": 1,
                 "Tail": "9527"
               }

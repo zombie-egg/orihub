@@ -2,7 +2,15 @@
 import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { showConfirmDialog, showFailToast, showSuccessToast } from 'vant'
-import { useUserStore, clock, address, kinds, finished, money } from './store'
+import {
+  useUserStore,
+  clock,
+  address,
+  deliveryPosition,
+  kinds,
+  finished,
+  money,
+} from './store'
 import { get, post, role } from './request'
 import Robot from './Robot.vue'
 const s = useUserStore(),
@@ -57,10 +65,8 @@ async function act(a: string, q = '') {
       <small>{{ kinds[o.Kind] }} · {{ o.ID }}</small>
       <h1>{{ o.Status }}</h1>
       <p v-if="!finished(o)">
-        {{ o.Node ? address(o.Node) : o.Address }}<br />{{
-          o.Robot || '预计到达'
-        }}
-        · {{ clock(o.ETA) }}
+        {{ app ? deliveryPosition(o) : o.Node ? address(o.Node) : o.Address
+        }}<br />{{ o.Robot || '预计到达' }} · {{ clock(o.ETA) }}
       </p>
       <Robot />
     </div>
@@ -80,7 +86,7 @@ async function act(a: string, q = '') {
           v-if="['配送中', '待补送'].includes(o.Status) && o.Kind !== 'waste'"
         >
           <van-button
-            v-if="!o.EarlyState"
+            v-if="!o.EarlyState && o.Phase !== '楼内配送'"
             type="primary"
             block
             @click="act('pickup-requests')"

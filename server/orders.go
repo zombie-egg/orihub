@@ -134,23 +134,36 @@ func (e engine) tryAllocate(o *Order) bool {
 }
 func (e engine) create(x Input, u *SysUser) *Order {
 	r := e.r
+	a := SavedAddress{RegionID: r.ID}
 	if u != nil {
-		a := SavedAddress{RegionID: r.ID}
 		if x.AddressID != "" {
 			a = ownAddress(e.tx, u, x.AddressID)
 			need(a.RegionID == r.ID, "地址所属区域已改变，请重新选择")
-			nodeID := addressNode(a, rows[Node](e.tx, "region_id=?", r.ID))
-			need(x.Destination == "" || nodeID == x.Destination, "地址已变更，请重新确认房间")
-			x.Destination = nodeID
 		}
 		need(inService(serviceRegions(e.tx), a), outside)
-		need(x.Destination != "", "该房间暂未开通配送，请更换地址")
+	} else if x.Destination == "" || x.Address.Building != "" {
+		a.Building, a.Floor, a.Room = x.Address.Building, x.Address.Floor, x.Address.Room
+		a.normalizeUnit()
 	}
 	need(r.Enabled, "区域暂停服务")
-	n := e.node(x.Destination)
-	need(n.Kind == "room" && n.Safe && !n.Blocked, "地址不可服务")
+	nodes := rows[Node](e.tx, "region_id=?", r.ID)
+	if a.Building == "" {
+		// Legacy orders may still specify a room node directly.
+		need(x.Destination != "", "请选择送达地址")
+		room := e.node(x.Destination)
+		need(room.Kind == "room", "请选择有效的房间地址")
+		a.Building, a.Floor, a.Room = room.Building, room.Floor, room.Name
+	}
+	nodeID := addressNode(a, nodes)
+	need(nodeID != "", "该楼栋暂未开通配送，请更换楼栋")
+	need(x.Destination == "" || nodeID == x.Destination, "地址已变更，请重新确认房间")
+	n := e.node(nodeID)
+	need(n.Safe && !n.Blocked, "当前路线无法安全停靠，请稍后再试")
+	if a.Floor == "" && n.Kind == "room" {
+		a.Floor = n.Floor
+	}
 	need(x.Count > 0 && x.Count <= 8 && len(x.Note) <= 500, "数量应为 1–8，请检查备注长度")
-	o := &Order{ID: id("OH"), RegionID: r.ID, Kind: x.Kind, Destination: n.ID, Address: n.Building + " " + n.Floor + "层 " + n.Name, Created: r.Now, Count: x.Count, Source: "客户 H5", Note: x.Note, Size: x.Size, Deadline: r.Now + 1800}
+	o := &Order{ID: id("OH"), RegionID: r.ID, Kind: x.Kind, Destination: n.ID, Address: a.display(), Created: r.Now, Count: x.Count, Source: "客户 H5", Note: x.Note, Size: x.Size, Deadline: r.Now + 1800}
 	o.External = o.ID
 	switch x.Kind {
 	case "food":
@@ -194,7 +207,7 @@ func (e engine) create(x Input, u *SysUser) *Order {
 		if o.Run != "" {
 			s := e.run(o.Run)
 			need(s.Enabled && s.Start > r.Now && s.Used+o.Count <= s.Capacity, "班次已关闭、发车或容量不足")
-			need(slices.Contains(strings.Split(s.Stops, ","), n.Parent), "该班次不经过此地址所在站点")
+			need(slices.Contains(strings.Split(s.Stops, ","), scheduleStop(n)), "该班次不经过此地址所在站点")
 			s.Used += o.Count
 			save(e.tx, s)
 			o.Deadline = s.Start + 300

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
 import {
   MapPin,
   MapPinned,
@@ -16,6 +16,47 @@ import { useUserStore } from './store'
 import { post } from './request'
 import GeoMap from './GeoMap.vue'
 
+// Some mobile browsers resize only the visual viewport when the keyboard opens.
+const viewport = window.visualViewport
+const sheetStyle = ref<Record<string, string>>({})
+function fitSheet() {
+  if (!viewport || viewport.scale !== 1) return
+  const inset = Math.max(
+    0,
+    window.innerHeight - viewport.height - viewport.offsetTop,
+  )
+  sheetStyle.value =
+    window.innerHeight - viewport.height > 80
+      ? {
+          bottom: inset + 'px',
+          minHeight: '0',
+          maxHeight: Math.floor(viewport.height * 0.96) + 'px',
+        }
+      : {}
+}
+function resizeSheet() {
+  fitSheet()
+  requestAnimationFrame(() => {
+    const field = document.activeElement
+    if (!field?.matches('.address-book input')) return
+    const panel = field.closest('.sheet-body')
+    if (!panel) return
+    const outer = panel.getBoundingClientRect()
+    const inner = field.getBoundingClientRect()
+    if (inner.bottom > outer.bottom || inner.top < outer.top)
+      panel.scrollTop +=
+        inner.top - outer.top - (outer.height - inner.height) / 2
+  })
+}
+onMounted(() => {
+  fitSheet()
+  viewport?.addEventListener('resize', resizeSheet)
+  viewport?.addEventListener('scroll', fitSheet)
+})
+onBeforeUnmount(() => {
+  viewport?.removeEventListener('resize', resizeSheet)
+  viewport?.removeEventListener('scroll', fitSheet)
+})
 const s = useUserStore()
 const outside = '机器人暂未部署该区域，敬请期待'
 const step = ref<'list' | 'form' | 'map'>('list')
@@ -23,16 +64,12 @@ const draft = ref<any>({})
 const tip = ref('')
 const keyword = ref('')
 const active = computed(() => s.area(draft.value.RegionID))
-const rooms = computed(() =>
-  s.data.Nodes.filter(
-    (n) =>
-      n.RegionID === draft.value.RegionID &&
-      n.Kind === 'room' &&
-      n.Safe &&
-      !n.Blocked,
-  ),
-)
 const available = (id: string) => s.data.ServiceRegions.includes(id)
+const buildings = computed<string[]>(() =>
+  available(draft.value.RegionID)
+    ? s.data.ServiceBuildings?.[draft.value.RegionID] || []
+    : [],
+)
 const items = computed(() =>
   s.data.Addresses.filter((a) =>
     [s.area(a.RegionID)?.Name, a.Place, a.Building, a.Room]
@@ -93,13 +130,6 @@ async function locate(p: number[], place = '') {
   } catch (e: any) {
     if (ticket === sequence) tip.value = e.message
   }
-}
-function chooseRoom(n: any) {
-  Object.assign(draft.value, {
-    Building: n.Building,
-    Floor: n.Floor,
-    Room: n.Name,
-  })
 }
 async function choose(a: any) {
   if (!a.Available) {
@@ -163,6 +193,7 @@ async function erase() {
     position="bottom"
     round
     class="address-book"
+    :style="sheetStyle"
     @click-overlay="s.addressesOpen = false"
   >
     <header class="bar">
@@ -225,7 +256,7 @@ async function erase() {
               <small v-if="a.Place">{{ a.Place }}</small>
               <small v-if="!a.Available" class="warn">{{ outside }}</small>
               <small v-else-if="!a.Destination" class="warn"
-                >该房间暂未开通配送</small
+                >该楼栋暂未开通配送</small
               >
             </span>
           </button>
@@ -259,9 +290,7 @@ async function erase() {
               ><strong>{{ active?.Name || '选择所在区域' }}</strong
               ><small>{{
                 draft.Place ||
-                (draft.Pin?.length
-                  ? '已在地图上选点'
-                  : '点击搜索地点或在地图上选择')
+                (draft.Pin?.length ? '已在地图上选点' : '搜索地点或地图选点')
               }}</small></span
             >
             <span class="link">地图选址</span><ChevronRight :size="16" />
@@ -285,26 +314,22 @@ async function erase() {
             placeholder="如 301"
           />
         </div>
-        <div v-if="rooms.length" class="room-options">
-          <div class="flex"><Building2 :size="15" />已开通配送的房间</div>
+        <div v-if="buildings.length" class="building-options">
+          <div class="flex"><Building2 :size="15" />已开通配送的楼栋</div>
           <div class="flex wrap">
             <button
-              v-for="n in rooms"
-              :key="n.ID"
-              :class="{
-                chosen:
-                  draft.Building === n.Building &&
-                  draft.Room === n.Name &&
-                  draft.Floor === n.Floor,
-              }"
-              @click="chooseRoom(n)"
+              v-for="building in buildings"
+              :key="building"
+              :class="{ chosen: draft.Building === building }"
+              :aria-pressed="draft.Building === building"
+              @click="draft.Building = building"
             >
-              {{ n.Building }} {{ n.Name }}
+              {{ building }}
             </button>
           </div>
         </div>
         <small class="explain"
-          >可直接填写楼栋与房间，也可点选已有房间。未开通的房间可保存，暂不能下单。</small
+          >已开通楼栋的所有房间均可配送，直接填房间号即可。</small
         >
       </template>
       <template v-else>
@@ -356,14 +381,16 @@ async function erase() {
   background: #f5f7fb;
   display: flex;
   flex-direction: column;
-  max-height: 91dvh;
-  min-height: 62dvh;
+  max-height: 92vh;
+  max-height: min(94dvh, calc(100dvh - env(safe-area-inset-top)));
+  min-height: min(62dvh, 560px);
   color: #17243b;
   padding-bottom: env(safe-area-inset-bottom);
 }
 .address-book header {
   background: white;
-  padding: 10px 12px;
+  padding: 6px var(--page-pad);
+  flex: none;
   display: grid;
   grid-template-columns: 36px 1fr 36px;
   text-align: center;
@@ -374,6 +401,7 @@ header button,
   color: #4d5c76;
 }
 .sheet-body {
+  min-height: 0;
   overflow-y: auto;
   flex: 1;
   overscroll-behavior: contain;
@@ -396,7 +424,7 @@ header button,
 .saved,
 .fields,
 .regions {
-  margin: 0 15px 10px;
+  margin: 0 var(--page-pad) var(--stack-gap);
   background: white;
   border: 1px solid #e7ecf4;
   border-radius: 15px;
@@ -411,7 +439,7 @@ header button,
   background: #f1f6ff;
 }
 .use {
-  padding: 16px 0 16px 14px;
+  padding: var(--card-pad) 0 var(--card-pad) var(--page-pad);
   text-align: left;
   gap: 12px;
 }
@@ -430,7 +458,7 @@ header button,
 }
 strong {
   display: block;
-  font-size: 17px;
+  font-size: clamp(14px, 4vw, 17px);
   margin-top: 6px;
   overflow-wrap: anywhere;
 }
@@ -459,32 +487,33 @@ strong {
 .area .link {
   font-size: 13px;
 }
-.room-options,
+.building-options,
 .explain {
-  margin: 16px;
+  margin: var(--stack-gap) var(--page-pad);
   display: block;
   line-height: 1.6;
 }
-.room-options > div:first-child {
+.building-options > div:first-child {
   font-size: 13px;
   color: #53637e;
   margin-bottom: 10px;
 }
-.room-options button {
+.building-options button {
   padding: 8px 12px;
   background: white;
   border: 1px solid var(--line);
   border-radius: 9px;
   font-size: 13px;
 }
-.room-options .chosen {
+.building-options .chosen {
   color: #205fff;
   border-color: #94afff;
   background: #edf3ff;
 }
 .foot {
+  flex: none;
   background: white;
-  padding: 14px 16px;
+  padding: var(--stack-gap) var(--page-pad);
   border-top: 1px solid #e8edf4;
 }
 .warn {
@@ -494,7 +523,7 @@ strong {
   margin-bottom: 10px;
 }
 .notice {
-  padding: 14px 16px;
+  padding: var(--stack-gap) var(--page-pad);
   font-size: 13px;
 }
 .regions button {
@@ -507,6 +536,6 @@ strong {
 }
 .pick-map {
   height: 44dvh;
-  min-height: 260px;
+  min-height: min(250px, 54dvh);
 }
 </style>

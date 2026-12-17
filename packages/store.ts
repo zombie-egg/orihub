@@ -29,6 +29,11 @@ export const address = (n: any) =>
         .filter(Boolean)
         .join(' ')
     : '—'
+export function deliveryPosition(o: any) {
+  if (o.Phase === '楼内配送') return '楼内配送中'
+  if (!o.Run && ['到达待取', '等待投放'].includes(o.Status)) return o.Address
+  return o.Node ? address(o.Node) : o.Address
+}
 export const finished = (o: any) =>
   ['已完成', '已退回', '已取消'].includes(o.Status)
 export const tone = (s: string) =>

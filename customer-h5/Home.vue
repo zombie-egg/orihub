@@ -11,6 +11,7 @@ import {
   kinds,
   clock,
   address,
+  deliveryPosition,
   finished,
 } from '../packages/store'
 import Robot from '../packages/Robot.vue'
@@ -45,17 +46,27 @@ const schedules = computed(() =>
           order ? kinds[order.Kind] + ' · ' + order.Status : '暂无进行中订单'
         }}
       </h1>
-      <p>
-        {{ order?.Address || '查看全部订单' }}<br />{{
-          order?.Node
-            ? address(order.Node)
-            : s.selectedAddress
+      <p v-if="order">
+        <span>{{ order.Address }}</span
+        ><br /><span>
+          {{
+            deliveryPosition(order) === order.Address
+              ? order.Robot || '查看订单详情'
+              : deliveryPosition(order)
+          }}</span
+        >
+      </p>
+      <p v-else>
+        <span>查看全部订单</span><br /><span>
+          {{
+            s.selectedAddress
               ? '常用地址 · ' +
                 s.selectedAddress.Building +
                 ' ' +
                 s.selectedAddress.Room
               : '请先选择常用地址'
-        }}
+          }}</span
+        >
       </p>
       <Robot />
     </button>
@@ -85,40 +96,43 @@ const schedules = computed(() =>
       <h2>固定收运时刻表</h2>
       <small>{{ s.current.Name }}</small>
     </div>
-    <button
-      v-for="v in schedules"
-      :key="v.ID"
-      class="card block"
-      @click="$router.push('/waste?run=' + v.ID)"
-    >
-      <div class="bar">
-        <div class="flex">
-          <CalendarClock color="#2465ff" :size="18" /><b>{{ v.Name }}</b>
+    <div class="schedule-list">
+      <button
+        v-for="v in schedules"
+        :key="v.ID"
+        class="card block"
+        @click="$router.push('/waste?run=' + v.ID)"
+      >
+        <div class="bar">
+          <div class="flex">
+            <CalendarClock color="#2465ff" :size="18" /><b>{{ v.Name }}</b>
+          </div>
+          <span
+            :class="['pill', v.Status === '开放预约' ? 'green' : 'orange']"
+            >{{ v.Status }}</span
+          >
         </div>
-        <span :class="['pill', v.Status === '开放预约' ? 'green' : 'orange']">{{
-          v.Status
-        }}</span>
-      </div>
-      <div class="bar">
-        <b>{{ clock(v.Start, true).slice(0, -3) }}</b
-        ><small>余 {{ v.Capacity - v.Used }} / {{ v.Capacity }} 份</small>
-      </div>
-      <p>
-        {{
-          v.Stops.split(',')
-            .map(
-              (id) =>
-                s.node(id)?.Name +
-                ' ' +
-                clock(s.data.Estimates[v.ID]?.[id]).slice(0, 5),
-            )
-            .join(' → ')
-        }}
-      </p>
-      <p v-if="s.data.Live[v.ID]">
-        当前位置 · {{ address(s.node(s.data.Live[v.ID])) }}
-      </p>
-    </button>
+        <div class="bar">
+          <b>{{ clock(v.Start, true).slice(0, -3) }}</b
+          ><small>余 {{ v.Capacity - v.Used }} / {{ v.Capacity }} 份</small>
+        </div>
+        <p>
+          {{
+            v.Stops.split(',')
+              .map(
+                (id) =>
+                  s.node(id)?.Name +
+                  ' ' +
+                  clock(s.data.Estimates[v.ID]?.[id]).slice(0, 5),
+              )
+              .join(' → ')
+          }}
+        </p>
+        <p v-if="s.data.Live[v.ID]">
+          当前位置 · {{ address(s.node(s.data.Live[v.ID])) }}
+        </p>
+      </button>
+    </div>
     <van-empty v-if="!schedules.length" description="暂无开放班次" /> </template
   ><van-empty v-else description="暂无开放区域" />
 </template>

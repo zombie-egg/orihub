@@ -50,16 +50,15 @@ const options = (arr: any[], title = (x: any) => x.Name) =>
   arr.map((v) => [v.ID, title(v)])
 const fields = computed(() => {
   const local = (xs: any[]) => xs.filter((n) => n.RegionID === f.RegionID)
-  const nodes = local(s.data.Nodes),
-    rooms = options(
-      nodes.filter((n) => n.Kind === 'room'),
-      address,
-    )
+  const nodes = local(s.data.Nodes)
+  const buildings = s.data.ServiceBuildings?.[f.RegionID] || []
   const list: any = {
     food: [
       ['External', '外部单号'],
       ['Owner', '客户', options(s.data.Customers, (v) => v.NickName)],
-      ['Destination', '送达地址', rooms],
+      ['Building', '送达楼栋', buildings.map((v: string) => [v, v])],
+      ['Floor', '楼层（选填）'],
+      ['Room', '房间号'],
       ['Tail', '手机尾号'],
       ['Count', '袋数', 8],
       ['Note', '备注'],
@@ -102,7 +101,7 @@ const fields = computed(() => {
       ['X', '横坐标 %', 100],
       ['Y', '纵坐标 %', 100],
       ['Seconds', '通行秒数', 120],
-      ['Safe', '允许停靠', true],
+      ...(f.Kind === 'room' ? [] : [['Safe', '允许停靠', true]]),
       ['Blocked', '阻断通行', true],
     ],
     robot: [
@@ -183,8 +182,9 @@ const fields = computed(() => {
 watch(
   () => f.RegionID,
   () => {
-    for (const k of ['Node', 'Home', 'Parent', 'Robot', 'Destination'])
-      delete f[k]
+    for (const k of ['Node', 'Home', 'Parent', 'Robot']) delete f[k]
+    if (a === 'food')
+      for (const key of ['Building', 'Floor', 'Room']) delete f[key]
     f.Stops = []
   },
 )
@@ -231,6 +231,10 @@ async function submit() {
       Action: f.Action,
     }
   if (['food', 'password', 'nickname'].includes(a)) x = body
+  if (a === 'food') {
+    const { Building, Floor, Room, ...order } = body
+    x = { ...order, Address: { Building, Floor, Room } }
+  }
   const result = await apply(
     a === 'fault'
       ? 'simulation/fault'
@@ -279,6 +283,12 @@ async function submit() {
             :label="r.Name"
             :value="r.ID" /></el-select
       ></el-form-item>
+      <el-alert
+        v-if="a === 'node' && ['safe', 'room'].includes(f.Kind)"
+        type="info"
+        :closable="false"
+        title="为楼栋设置可停靠、未阻断的安全点，即可开通整栋配送。房间节点仅用于细化路线。"
+      />
       <el-form-item
         v-for="[k, label, t, disabled] in fields"
         :key="k"

@@ -48,6 +48,7 @@ const keepAliveRouteNames = computed(
       <van-nav-bar
         v-else
         :title="String(route.meta.title)"
+        safe-area-inset-top
         left-arrow
         fixed
         placeholder

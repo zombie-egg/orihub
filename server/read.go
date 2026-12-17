@@ -108,7 +108,11 @@ func snapshot(tx *gorm.DB, u *SysUser, region string) gin.H {
 	if u.AuthorityId == 3 {
 		q += " and region_id in (select id from regions where enabled=1)"
 	}
-	data["Nodes"] = rows[Node](tx.Order("id"), q, args...)
+	nodes := rows[Node](tx.Order("id"), q, args...)
+	data["Nodes"] = nodes
+	if admin || u.AuthorityId == 3 {
+		data["ServiceBuildings"] = serviceBuildings(nodes)
+	}
 	if u.AuthorityId == 3 {
 		regions := serviceRegions(tx)
 		open := []string{}
@@ -116,7 +120,7 @@ func snapshot(tx *gorm.DB, u *SysUser, region string) gin.H {
 			open = append(open, r.ID)
 		}
 		data["ServiceRegions"] = open
-		data["Addresses"] = book(tx, u, regions, data["Nodes"].([]Node))
+		data["Addresses"] = book(tx, u, regions, nodes)
 	}
 	orders := rows[Order](scope(tx.Order("created desc,id"), u, region), "1=1")
 	views := []gin.H{}

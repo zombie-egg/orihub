@@ -150,7 +150,7 @@ func (e engine) advance(route *Route, dt int) {
 		}
 		phase("配送中")
 		e.replan(route)
-	case "配送中":
+	case "配送中", "楼内配送":
 		t := e.current(route)
 		if t == nil {
 			phase("归还中")
@@ -165,6 +165,16 @@ func (e engine) advance(route *Route, dt int) {
 			route.Paused = true
 			save(tx, route)
 			return
+		}
+		indoor := indoorSeconds(*t, *n)
+		if indoor > 0 {
+			if route.Phase != "楼内配送" {
+				phase("楼内配送")
+				return
+			}
+			if r.Now-route.Since < int64(indoor) {
+				return
+			}
 		}
 		t.Status = "停靠"
 		save(tx, t)
@@ -187,7 +197,11 @@ func (e engine) advance(route *Route, dt int) {
 				food.Call(e, o)
 			}
 		}
-		e.event(o, "通知", "已安全停靠 · "+n.Name)
+		if indoor > 0 {
+			e.event(o, "通知", "已到达指定房间")
+		} else {
+			e.event(o, "通知", "已安全停靠 · "+n.Name)
+		}
 	case "停靠":
 		t := e.current(route)
 		if t == nil {
@@ -383,7 +397,8 @@ func (e engine) config(u *SysUser, a string, x Input) any {
 			need(n.Kind == old.Kind && len(rows[Route](tx, "region_id=?", r.ID)) == 0, "运行中不可修改拓扑或改变节点类型")
 		}
 		if n.Kind == "room" {
-			need(n.Building != "" && n.Floor != "" && n.Safe, "请配置楼栋、楼层和停靠许可")
+			need(buildingKey(n.Building) != "" && n.Floor != "", "请配置楼栋和楼层")
+			n.Safe = true
 		}
 		if n.Parent == "" {
 			need(n.Kind == "hub", "请选择上级节点")
@@ -478,7 +493,7 @@ func (e engine) config(u *SysUser, a string, x Input) any {
 		}
 		need(len(rows[Schedule](tx, "robot=? and id<>? and enabled=1 and status<>'已完成' and abs(start-?) < reserve+?", s.Robot, s.ID, s.Start, s.Reserve)) == 0, "预留时间冲突")
 		for _, o := range rows[Order](tx, "run=? and status='已预约'", s.ID) {
-			need(strings.Contains(","+s.Stops+",", ","+e.node(o.Destination).Parent+","), "不可移除有预约的站点")
+			need(strings.Contains(","+s.Stops+",", ","+scheduleStop(e.node(o.Destination))+","), "不可移除有预约的站点")
 			o.ETA = s.Start
 			o.Deadline = s.Start + 300
 			save(tx, &o)

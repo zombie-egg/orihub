@@ -244,6 +244,37 @@ await customer(
   },
   409,
 )
+assert.deepEqual(
+  (await call('student', 'customer/snapshot')).ServiceBuildings.R1,
+  ['A栋', 'B栋'],
+)
+assert.equal((await addressSnapshot())[0].Destination, 'R1-B')
+const roomOrder = await customer('orders', {
+  Kind: 'parcel',
+  Size: '小',
+  Code: 'test',
+  Point: 'R1-P',
+  Count: 1,
+  AddressID: newID,
+})
+assert.equal(roomOrder.Address, 'B栋 2层 自填房间')
+await act(roomOrder.ID, 'cancel')
+await studentAuth('address', {
+  Address: { ...userAddress, ID: newID, Building: '未开通楼' },
+})
+await customer(
+  'orders',
+  {
+    Kind: 'parcel',
+    Size: '小',
+    Code: 'test',
+    Point: 'R1-P',
+    Count: 1,
+    AddressID: newID,
+  },
+  409,
+)
+assert.equal((await track(roomOrder.ID)).Address, 'B栋 2层 自填房间')
 await studentAuth('address-delete', { ID: newID })
 assert.equal((await addressSnapshot())[0].ID, original.ID)
 console.log(
@@ -377,9 +408,12 @@ console.log(
   'PASS early pickup, user isolation, old stop cancelled and replay rejected',
 )
 await step(100)
+const indoorID = await studentAuth('address', {
+  Address: { RegionID: 'R1', Building: 'A栋', Floor: '9', Room: '908' },
+})
 const parcel = {
   Kind: 'parcel',
-  Destination: 'R1-A1',
+  AddressID: indoorID,
   Point: 'R1-P',
   Count: 1,
   Size: '大',
@@ -419,7 +453,13 @@ for (let i = 0; i < 2; i++)
     'handoff',
   )
 assert.equal((await snap()).Finance.find((v) => v.ID === p.ID).Status, '待结算')
-await until(p.ID, '到达待取')
+const arrived = await until(p.ID, '到达待取')
+assert.equal(arrived.Address, 'A栋 9层 908')
+assert.equal(arrived.Destination, 'R1-A')
+const tracked = await call(winner, task + 'tracking')
+assert.equal(tracked.Order.Address, 'A栋')
+assert(tracked.Events.some((e) => e.Message === '已到达指定房间'))
+assert(!tracked.Events.some((e) => e.Message.includes('908')))
 await collect(p.ID)
 const commissions = (await snap()).Finance.filter((v) => v.ID === p.ID)
 assert.equal(commissions.length, 1)
@@ -434,7 +474,7 @@ console.log(
 await step(100)
 const waste = {
   Kind: 'waste',
-  Destination: 'R1-A1',
+  AddressID: indoorID,
   Count: 1,
   Size: '其他垃圾',
 }
