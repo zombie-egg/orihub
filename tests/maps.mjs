@@ -108,7 +108,14 @@ try {
     await m.waitForTimeout(2300)
     await m.screenshot({ path: '.local/geo-' + role + '.png' })
     if (role === 'app') {
-      await m.locator('.ori-search input').fill('北京市天安门')
+      const search = m.locator('.ori-search input')
+      assert.equal(
+        await search.evaluate((el) => getComputedStyle(el).fontSize),
+        '16px',
+      )
+      const scale = await m.evaluate(() => visualViewport.scale)
+      await search.fill('北京市天安门')
+      assert.equal(await m.evaluate(() => visualViewport.scale), scale)
       await m.locator('.ori-search input').press('Enter')
       await m.locator('.ori-search section button').first().click()
       await m

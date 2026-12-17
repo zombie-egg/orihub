@@ -40,7 +40,7 @@ body {
   --van-tab-font-size: clamp(13px, 3.5vw, 14px);
   --van-empty-image-size: clamp(90px, 24vh, 150px);
   --van-cell-font-size: 14px;
-  --van-field-label-width: 5.4em;
+  --van-field-label-width: clamp(4.4em, 19vw, 5.4em);
   --van-cell-vertical-padding: clamp(10px, 1.35vh, 12px);
   --van-cell-horizontal-padding: var(--card-pad);
   --van-cell-group-inset-radius: 14px;
@@ -232,7 +232,6 @@ p {
   background: white;
   max-width: 100%;
   width: 100%;
-  font-size: 14px;
 }
 .van-cell__value {
   flex: 1.8 !important;
@@ -300,9 +299,6 @@ p {
   color: #5c6d87;
   font-size: 13px;
 }
-.van-popup select {
-  font-size: 14px;
-}
 .mobile-head .address-trigger {
   min-width: 0;
   gap: 5px;
@@ -316,17 +312,18 @@ p {
   text-overflow: ellipsis;
 }
 
-/* Keep the action and account fields readable without focus zoom on iOS. */
-@supports (-webkit-touch-callout: none) {
-  body input.van-field__control,
-  body textarea.van-field__control,
-  .app-wrapper select,
-  body .ori-search input {
-    font-size: 16px;
-  }
-  body .van-field__control::placeholder {
-    font-size: 14px;
-  }
+/* Apply before focus, including Vant dialogs teleported outside #app. */
+body
+  :is(
+    input:not([type='range'], [type='file']),
+    textarea,
+    select,
+    [contenteditable='true']
+  ) {
+  font-size: max(16px, 1rem) !important;
+}
+body :is(input, textarea)::placeholder {
+  font-size: inherit;
 }
 .van-dialog {
   max-height: 92dvh;
@@ -377,7 +374,7 @@ p {
     margin-bottom: 0;
   }
 }
-@media (orientation: landscape) and (max-height: 540px) {
+@media (min-width: 540px) and (orientation: landscape) and (max-height: 540px) {
   :root {
     --page-width: 760px;
     --page-pad: 14px;
