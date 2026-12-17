@@ -53,31 +53,16 @@ jobs:
           test "$(ssh-keygen -lf hostkeys | awk '{print $2}')" = 'SHA256:V0w1bbH36+jIsdw8cE+JvMpAYQoDXsNeg15q/FPewH0' 
           opts=(-o ConnectTimeout=20 -o UserKnownHostsFile="$PWD/hostkeys" -o StrictHostKeyChecking=yes -o PubkeyAuthentication=no -o NumberOfPasswordPrompts=1)
           function remote() { sshpass -e ssh "${opts[@]}" "ubuntu@$TARGET" "$@"; }
-          printf '%s' "$SETTINGS" | base64 -d | remote 'sudo -n tar -xzm --skip-old-files -C /opt/orihub -f - .env bootstrap.txt'
-          mkdir -p deploy/preview
-          for f in compose.yaml nginx.conf; do
-           curl --fail --silent --show-error --retry 3 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/deploy/preview/$f" -o "deploy/preview/$f"
-          done
-          tar -C deploy/preview -czf - compose.yaml nginx.conf | remote 'sudo -n tar -xzm -C /opt/orihub'
-          remote "sudo -n bash -s -- 77145d2bebc1ae33f32434b92573a74584b9cf12" <<'REMOTE'
-          set -euo pipefail
-          cd /opt/orihub
-          chmod 700 .
-          chmod 600 .env
-          chown 65532:65532 bootstrap.txt
-          chmod 400 bootstrap.txt
-          export ORIHUB_IMAGE="orihub:$1"
-          sed -i '/^ORIHUB_IMAGE=/d' .env
-          echo "ORIHUB_IMAGE=$ORIHUB_IMAGE" >> .env
-          docker compose -p orihub-preview up --pull never -d --wait --wait-timeout 190
-          curl -fsS --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:18765/api/health
-          REMOTE
           remote 'sudo -n bash -s' <<'REMOTE'
           set -euo pipefail
           cd /opt/orihub
           site=/etc/nginx/sites-enabled/zz-orihub.alag.cn
           test -s /etc/letsencrypt/live/orihub.alag.cn/fullchain.pem
-          curl -fsS http://127.0.0.1:18765/api/health
+          docker compose -p orihub-preview ps
+          curl -fsS --retry 8 --retry-all-errors --retry-delay 2 http://127.0.0.1:18765/api/health || {
+           docker compose -p orihub-preview logs --tail 15 web
+           exit 1
+          }
           cp "$site" prior.conf
           install -m 644 nginx.conf "$site"
           if ! nginx -t; then cp prior.conf "$site"; exit 1; fi
