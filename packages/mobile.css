@@ -40,7 +40,7 @@ body {
   --van-tab-font-size: clamp(13px, 3.5vw, 14px);
   --van-empty-image-size: clamp(90px, 24vh, 150px);
   --van-cell-font-size: 14px;
-  --van-field-label-width: clamp(4.4em, 19vw, 5.4em);
+  --van-field-label-width: 5.4em;
   --van-cell-vertical-padding: clamp(10px, 1.35vh, 12px);
   --van-cell-horizontal-padding: var(--card-pad);
   --van-cell-group-inset-radius: 14px;
