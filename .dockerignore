@@ -1,0 +1,14 @@
+**
+!.local
+.local/*
+!.local/linux
+!.local/linux/orihub
+!.local/linux/ca-certificates.crt
+!dist
+!dist/**
+!deploy
+!deploy/index.html
+!docs
+!docs/openapi.yaml
+!licenses
+!licenses/**

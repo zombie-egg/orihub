@@ -1,0 +1,85 @@
+ Container orihub-redis-1 Running 
+ Container orihub-mysql-1 Running 
+ Container orihub-redis-1 Waiting 
+ Container orihub-mysql-1 Waiting 
+ Container orihub-redis-1 Healthy 
+ Container orihub-mysql-1 Healthy 
+
+> build
+> vite build --mode admin && vite build --mode app && vite build --mode courier
+
+vite v6.4.1 building for admin...
+transforming...
+✓ 3607 modules transformed.
+rendering chunks...
+computing gzip size...
+../dist/admin/index.html                                                      0.64 kB │ gzip:   0.41 kB
+../dist/admin/assets/avatar-picker-BfnkwXHK.css                               2.10 kB │ gzip:   0.87 kB
+../dist/admin/assets/index-D65G0kV3.css                                     352.17 kB │ gzip:  49.57 kB
+../dist/admin/assets/Dispatch-qx0hdw3a.js                                     5.21 kB │ gzip:   2.31 kB
+../dist/admin/assets/Overview-_L3KlVwY.js                                     5.94 kB │ gzip:   2.57 kB
+../dist/admin/assets/Map.vue_vue_type_script_setup_true_lang-Cyklvbmv.js      7.76 kB │ gzip:   3.49 kB
+../dist/admin/assets/Records-BG1a11MK.js                                     11.90 kB │ gzip:   5.52 kB
+../dist/admin/assets/avatar-picker-B3n9SB3P.js                              349.07 kB │ gzip: 111.53 kB
+../dist/admin/assets/index-DMHImfFb.js                                    1,085.61 kB │ gzip: 361.12 kB
+✓ built in 2.06s
+vite v6.4.1 building for app...
+transforming...
+✓ 2468 modules transformed.
+rendering chunks...
+computing gzip size...
+../dist/app/index.html                           0.64 kB │ gzip:   0.40 kB
+../dist/app/assets/avatar-picker-BfnkwXHK.css    2.10 kB │ gzip:   0.87 kB
+../dist/app/assets/index-C_dzlgWB.css          208.00 kB │ gzip:  55.77 kB
+../dist/app/assets/avatar-picker-CGT9qS8d.js   349.07 kB │ gzip: 111.53 kB
+../dist/app/assets/index-BhkNOvPA.js           412.22 kB │ gzip: 151.14 kB
+✓ built in 1.22s
+vite v6.4.1 building for courier...
+transforming...
+✓ 2468 modules transformed.
+rendering chunks...
+computing gzip size...
+../dist/courier/index.html                           0.65 kB │ gzip:   0.41 kB
+../dist/courier/assets/avatar-picker-BfnkwXHK.css    2.10 kB │ gzip:   0.87 kB
+../dist/courier/assets/index-C_dzlgWB.css          208.00 kB │ gzip:  55.77 kB
+../dist/courier/assets/avatar-picker-BjGMqs70.js   349.07 kB │ gzip: 111.53 kB
+../dist/courier/assets/index-Bk6bOrsL.js           406.00 kB │ gzip: 149.38 kB
+✓ built in 1.17s
+
+> lint
+> eslint admin packages customer-h5 courier-h5 tests components lib
+
+
+> typecheck
+> vue-tsc --noEmit
+
+ok  	github.com/flipped-aurora/gin-vue-admin/server	(cached)
+?   	github.com/flipped-aurora/gin-vue-admin/server/middleware	[no test files]
+?   	github.com/flipped-aurora/gin-vue-admin/server/model/common/request	[no test files]
+?   	github.com/flipped-aurora/gin-vue-admin/server/model/common/response	[no test files]
+?   	github.com/flipped-aurora/gin-vue-admin/server/model/system/request	[no test files]
+?   	github.com/flipped-aurora/gin-vue-admin/server/utils	[no test files]
+PASS map authorization, validation, revisions, persistence and clearing
+PASS topology import, role checks and idle equipment transfer
+PASS new region, nodes, robot, cabinet, paging and access control
+PASS food, collision, device auth, 90 second timeout, next stop and redelivery
+PASS early pickup, user isolation, old stop cancelled and replay rejected
+PASS concurrent claim, redaction, pickup, handoff, single 100 cent commission, settlement, reversal
+PASS immediate waste, queue, cancellation, collection, cleaning gate
+PASS scheduled capacity, mixed dispatch, exclusive resources, protected vehicle, reassignment
+PASS offline, low battery, stale pose, elevator, door and lock interlocks
+PASS batch release, reassigned unopened slot and concurrent dispatch
+PASS restart, persisted door, no duplicate unlock
+PASS admin avatar presets, validation, gallery upload, zoom, persistence and removal
+PASS browser admin map, queue, filters, mock food, load, H5 early pickup
+PASS browser customer parcel, courier claim, handoff, delivery, earnings
+PASS browser immediate waste + reservation and cancellation
+PASS app avatar presets, validation, gallery upload, zoom, persistence and removal
+PASS courier avatar presets, validation, gallery upload, zoom, persistence and removal
+PASS browser all entries, 375px, deep links, admin tables/export, logout, console
+PASS live place search and point
+PASS polygon and undo
+PASS app map
+PASS courier map
+PASS clear and topology switch
+[]

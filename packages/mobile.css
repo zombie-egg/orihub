@@ -1,0 +1,250 @@
+body {
+  background: #e8edf4;
+}
+#app,
+.van-tabbar,
+.van-nav-bar--fixed,
+.van-popup--bottom {
+  max-width: 480px;
+  margin: 0 auto;
+  left: 0;
+  right: 0;
+}
+#app {
+  background: #f5f7fb;
+  min-height: 100dvh;
+  --van-cell-group-inset-padding: 0;
+  --van-button-primary-background: #205fff;
+  --van-tabbar-height: 59px;
+  --van-cell-font-size: 14px;
+  --van-field-label-width: 5.4em;
+  --van-cell-vertical-padding: 13px;
+  --van-cell-group-inset-radius: 14px;
+  --van-button-default-height: 46px;
+  --van-button-radius: 12px;
+  --van-tabs-bottom-bar-color: #205fff;
+  --van-nav-bar-icon-color: #1b2e4a;
+}
+.mobile-head {
+  padding: calc(19px + env(safe-area-inset-top)) 18px 14px;
+}
+.mobile-head .brand {
+  --brand-width: 127px;
+}
+.mobile-head button {
+  font-size: 14px;
+}
+.app-wrapper {
+  position: relative;
+  padding: 8px 16px 16px;
+  width: 100%;
+}
+.van-nav-bar__placeholder + .app-wrapper {
+  padding-top: 16px;
+}
+.sync {
+  font-size: 11px;
+  color: #748199;
+  text-align: center;
+  padding: 4px 0 calc(22px + env(safe-area-inset-bottom));
+}
+.sync .dot {
+  background: currentColor;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+h1 {
+  font-size: 23px;
+  letter-spacing: -0.6px;
+}
+h2 {
+  font-size: 18px;
+}
+h3 {
+  font-size: 16px;
+}
+p {
+  line-height: 1.65;
+}
+.section {
+  margin: 24px 0 12px;
+}
+.section button,
+.section a {
+  font-size: 13px;
+  color: #536780;
+}
+.hero {
+  display: block;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  text-align: left;
+  background: #1e5af1;
+  color: white;
+  padding: 20px;
+  border-radius: 20px;
+  box-shadow: 0 7px 18px #195fe51e;
+}
+.hero:after {
+  content: '';
+  position: absolute;
+  right: -70px;
+  bottom: -130px;
+  width: 225px;
+  height: 225px;
+  border: 32px solid #ffffff0f;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.hero:hover {
+  color: white;
+}
+.hero small {
+  color: #dfebff;
+}
+.hero h1 {
+  margin: 14px 0 7px;
+}
+.hero p {
+  font-size: 13px;
+  max-width: 70%;
+  color: #f0f5ff;
+}
+.hero .art {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+}
+.services {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+.service {
+  display: grid;
+  justify-items: start;
+  text-align: left;
+  gap: 6px;
+  padding: 16px;
+  border-radius: 16px;
+}
+.service i {
+  padding: 10px;
+  border-radius: 13px;
+  margin-bottom: 6px;
+}
+.service:disabled {
+  opacity: 0.5;
+}
+.card {
+  border-color: #ebeff6;
+}
+.block {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 16px;
+  margin: 10px 0;
+}
+.block .bar + .bar,
+.block h3 {
+  margin-top: 12px;
+}
+.block p {
+  color: #586b87;
+  font-size: 13px;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+.block small {
+  font-size: 12px;
+}
+.actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+.van-cell-group {
+  margin-bottom: 12px !important;
+}
+.app-wrapper select {
+  border: none;
+  outline: none;
+  text-align: right;
+  color: #243958;
+  background: white;
+  max-width: 100%;
+  width: 100%;
+  font-size: 14px;
+}
+.van-cell__value {
+  flex: 1.8 !important;
+  min-width: 0;
+}
+.van-cell__title {
+  flex-shrink: 0;
+}
+.app-wrapper .van-tabs__nav,
+.app-wrapper .van-tabs__wrap {
+  background: transparent;
+}
+.van-button {
+  font-weight: 550;
+}
+.row {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+.row:last-child {
+  border: none;
+}
+.events {
+  padding: 15px;
+}
+.event {
+  border-left: 2px solid #e7edf6;
+  position: relative;
+  margin-left: 6px;
+  padding: 0 0 16px 15px;
+  overflow-wrap: anywhere;
+}
+.event:before {
+  position: absolute;
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: #abc2e9;
+  border-radius: 50%;
+  top: 5px;
+  left: -5px;
+}
+.event:first-child:before {
+  background: #205fff;
+}
+.event:last-child {
+  padding-bottom: 0;
+}
+.event small {
+  display: block;
+  margin-top: 4px;
+}
+.amount {
+  font-size: 26px;
+  font-weight: 700;
+}
+.screen-title {
+  margin: 8px 0 16px;
+}
+.warn {
+  color: #b85e0e !important;
+}
+.sub {
+  margin: 8px 0 16px;
+  color: #5c6d87;
+  font-size: 13px;
+}
+.van-popup select {
+  font-size: 14px;
+}

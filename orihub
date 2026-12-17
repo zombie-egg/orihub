@@ -1,0 +1,55 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+mkdir -p .local
+export PATH="$PWD/.local/go/bin:$PATH"
+url=http://127.0.0.1:8765
+stop_api(){
+ deploy/db.sh --profile web stop web
+}
+initialize(){
+ if [ ! -e .env ]; then
+  (umask 077
+  sed -e "s/^MYSQL_PASSWORD=$/MYSQL_PASSWORD=$(openssl rand -hex 24)/" -e "s/^MYSQL_ROOT_PASSWORD=$/MYSQL_ROOT_PASSWORD=$(openssl rand -hex 24)/" -e "s/^JWT_KEY=$/JWT_KEY=$(openssl rand -hex 32)/" .env.example >.env)
+ fi
+ command -v go >/dev/null || { echo "请先安装 Go 1.24+，或解压到 .local/go";exit 1; }
+ deploy/db.sh up -d --wait mysql redis
+}
+build(){
+ if [ ! -x node_modules/.bin/vite ] || ! cmp -s package-lock.json .local/deps.lock; then
+  npm ci --no-audit --no-fund
+  cp package-lock.json .local/deps.lock
+ fi
+ npm run build
+ deploy/build.sh
+}
+start(){
+ initialize
+ build
+ deploy/run.sh migrate
+ deploy/container.sh
+ n=0
+ until curl -fs "$url/api/health" >/dev/null;do
+  n=$((n+1));sleep .25
+  if [ "$n" -gt 80 ]; then deploy/db.sh --profile web logs --tail=12 web;exit 1;fi
+ done
+ echo "Orihub 已启动 $url/"
+}
+case "${1:-start}" in
+ start) start;;
+ stop) deploy/db.sh --profile web stop;;
+ restart) stop_api; start;;
+ migrate|seed) initialize;deploy/build.sh;deploy/run.sh migrate;;
+ reset-demo)
+  initialize;stop_api
+  deploy/db.sh exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot' <<'SQL'
+DROP DATABASE IF EXISTS orihub_demo;
+CREATE DATABASE orihub_demo CHARACTER SET utf8mb4;
+GRANT ALL ON orihub_demo.* TO 'orihub'@'%';
+SQL
+  deploy/db.sh exec -T redis redis-cli -n 0 FLUSHDB >/dev/null
+  start;;
+ test) initialize; build; npm run lint; npm run typecheck; (cd server && go vet ./... && go test ./...); tests/run.sh;;
+ status) deploy/db.sh --profile web ps;curl -fsS "$url/api/health";echo;;
+ *) echo '用法 ./orihub start | stop | restart | status | migrate | seed | reset-demo | test';exit 1;;
+esac

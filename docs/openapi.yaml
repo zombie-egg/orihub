@@ -1,0 +1,4607 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Orihub 校园调度 API",
+    "version": "1.0.0",
+    "description": "仅本地模拟。时间为 Unix 秒，金额为分。授权后通过 x-token 调用。"
+  },
+  "servers": [
+    {
+      "url": "/api"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "token": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-token"
+      }
+    }
+  },
+  "security": [
+    {
+      "token": []
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "服务状态",
+        "tags": [
+          "服务"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "security": []
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "summary": "本地账号登录，复制 data.Token 到 Authorize",
+        "tags": [
+          "身份与账号"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Username": {
+                    "type": "string"
+                  },
+                  "Password": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "Username": "student",
+                "Password": "Orihub2026!"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "summary": "退出当前会话",
+        "tags": [
+          "身份与账号"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/auth/password": {
+      "post": {
+        "summary": "更新密码，注销已有会话",
+        "tags": [
+          "身份与账号"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Password": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "Password": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/address": {
+      "post": {
+        "summary": "常用地址",
+        "tags": [
+          "身份与账号"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "RegionID": {
+                    "type": "string"
+                  },
+                  "Destination": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "RegionID": "R1",
+                "Destination": "R1-A1"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/map-config": {
+      "get": {
+        "summary": "已登录用户的地图开关、浏览器 Key 与代理会话",
+        "tags": [
+          "身份与账号"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      }
+    },
+    "/admin/region-map": {
+      "post": {
+        "summary": "保存地图标注，使用最新 MapRevision 和 GCJ-02 经纬度。空数组清除，单点定位，3–120 点自动闭合。",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "RegionID": {
+                    "type": "string"
+                  },
+                  "Region": {
+                    "type": "object"
+                  }
+                }
+              },
+              "example": {
+                "RegionID": "R1",
+                "Region": {
+                  "MapRevision": 0,
+                  "MapPath": [
+                    [
+                      110.04,
+                      18.51
+                    ]
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/avatar": {
+      "get": {
+        "summary": "当前账号的头像与最近一张图库照片",
+        "tags": [
+          "身份与账号"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      },
+      "post": {
+        "summary": "Preset 1–4 为默认头像，0 为图库，Photo 使用 JPEG data URI",
+        "tags": [
+          "身份与账号"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Preset": {
+                    "type": "integer"
+                  },
+                  "Photo": {
+                    "type": "string"
+                  },
+                  "Delete": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "example": {
+                "Preset": 2,
+                "Photo": "",
+                "Delete": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/realtime/stream": {
+      "get": {
+        "summary": "实时事件流",
+        "tags": [
+          "授权推送"
+        ],
+        "parameters": [
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "每 2 秒发送 snapshot 事件。重连获取完整范围内快照。",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      }
+    },
+    "/admin/snapshot": {
+      "get": {
+        "summary": "角色快照",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      }
+    },
+    "/admin/orders": {
+      "get": {
+        "summary": "分页查询",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      }
+    },
+    "/admin/orders/{id}/tracking": {
+      "get": {
+        "summary": "订单与柜体位置、事件",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      }
+    },
+    "/courier/snapshot": {
+      "get": {
+        "summary": "角色快照",
+        "tags": [
+          "快递员"
+        ],
+        "parameters": [
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      }
+    },
+    "/courier/tasks": {
+      "get": {
+        "summary": "分页查询",
+        "tags": [
+          "快递员"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      }
+    },
+    "/courier/tasks/{id}/tracking": {
+      "get": {
+        "summary": "订单与柜体位置、事件",
+        "tags": [
+          "快递员"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      }
+    },
+    "/customer/snapshot": {
+      "get": {
+        "summary": "角色快照",
+        "tags": [
+          "客户"
+        ],
+        "parameters": [
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      }
+    },
+    "/customer/orders": {
+      "get": {
+        "summary": "分页查询",
+        "tags": [
+          "客户"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      },
+      "post": {
+        "summary": "快递代取或垃圾收运",
+        "tags": [
+          "客户"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "RegionID": {
+                    "type": "string"
+                  },
+                  "Kind": {
+                    "type": "string"
+                  },
+                  "Destination": {
+                    "type": "string"
+                  },
+                  "Point": {
+                    "type": "string"
+                  },
+                  "Size": {
+                    "type": "string"
+                  },
+                  "Count": {
+                    "type": "integer"
+                  },
+                  "Code": {
+                    "type": "string"
+                  },
+                  "Note": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "RegionID": "R1",
+                "Kind": "parcel",
+                "Destination": "R1-A1",
+                "Point": "R1-P",
+                "Size": "小",
+                "Count": 1,
+                "Code": "DEMO",
+                "Note": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "/customer/orders/{id}/tracking": {
+      "get": {
+        "summary": "订单与柜体位置、事件",
+        "tags": [
+          "客户"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      }
+    },
+    "/devices/snapshot": {
+      "get": {
+        "summary": "角色快照",
+        "tags": [
+          "柜机身份"
+        ],
+        "parameters": [
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      }
+    },
+    "/devices/orders": {
+      "get": {
+        "summary": "分页查询",
+        "tags": [
+          "柜机身份"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      }
+    },
+    "/devices/orders/{id}/tracking": {
+      "get": {
+        "summary": "订单与柜体位置、事件",
+        "tags": [
+          "柜机身份"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      }
+    },
+    "/admin/regions": {
+      "get": {
+        "summary": "区域内资源 · regions",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      }
+    },
+    "/admin/nodes": {
+      "get": {
+        "summary": "区域内资源 · nodes",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      }
+    },
+    "/admin/robots": {
+      "get": {
+        "summary": "区域内资源 · robots",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      }
+    },
+    "/admin/cabinets": {
+      "get": {
+        "summary": "区域内资源 · cabinets",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      }
+    },
+    "/admin/schedules": {
+      "get": {
+        "summary": "区域内资源 · schedules",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      }
+    },
+    "/admin/finance": {
+      "get": {
+        "summary": "区域内资源 · finance",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      },
+      "post": {
+        "summary": "提交 · finance",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "RegionID": {
+                    "type": "string"
+                  },
+                  "ID": {
+                    "type": "string"
+                  },
+                  "Action": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "RegionID": "R1",
+                "ID": "OH...",
+                "Action": "settle"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/incidents": {
+      "get": {
+        "summary": "区域内资源 · incidents",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      }
+    },
+    "/admin/audits": {
+      "get": {
+        "summary": "区域内资源 · audits",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      }
+    },
+    "/admin/logs": {
+      "get": {
+        "summary": "区域内资源 · logs",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      }
+    },
+    "/admin/commands": {
+      "get": {
+        "summary": "区域内资源 · commands",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      }
+    },
+    "/admin/staff": {
+      "get": {
+        "summary": "区域内资源 · staff",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      },
+      "post": {
+        "summary": "提交 · staff",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "RegionID": {
+                    "type": "string"
+                  },
+                  "User": {
+                    "type": "object"
+                  },
+                  "Password": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "RegionID": "R1",
+                "User": {
+                  "Username": "runner",
+                  "NickName": "待审核人员",
+                  "AuthorityId": 4,
+                  "Fee": 100,
+                  "Enabled": false
+                },
+                "Password": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/tasks": {
+      "get": {
+        "summary": "区域内资源 · tasks",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      }
+    },
+    "/admin/routes": {
+      "get": {
+        "summary": "区域内资源 · routes",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      }
+    },
+    "/admin/food": {
+      "post": {
+        "summary": "提交 · food",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "RegionID": {
+                    "type": "string"
+                  },
+                  "Owner": {
+                    "type": "integer"
+                  },
+                  "External": {
+                    "type": "string"
+                  },
+                  "Destination": {
+                    "type": "string"
+                  },
+                  "Count": {
+                    "type": "integer"
+                  },
+                  "Tail": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "RegionID": "R1",
+                "Owner": 3,
+                "External": "EXT-2026-01",
+                "Destination": "R1-A1",
+                "Count": 1,
+                "Tail": "9527"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/region": {
+      "post": {
+        "summary": "提交 · region",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "RegionID": {
+                    "type": "string"
+                  },
+                  "Region": {
+                    "type": "object"
+                  }
+                }
+              },
+              "example": {
+                "RegionID": "R1",
+                "Region": {
+                  "Name": "生活三区",
+                  "Enabled": true,
+                  "Food": true,
+                  "Parcel": true,
+                  "Waste": true,
+                  "Auto": true,
+                  "Wait": 90,
+                  "Retries": 1,
+                  "Batch": 12,
+                  "Reserve": 20,
+                  "Cycle": 7,
+                  "DistanceWeight": 3,
+                  "BatteryWeight": 2,
+                  "UrgencyWeight": 4,
+                  "ParcelPrice": 300,
+                  "WastePrice": 150
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/robot": {
+      "post": {
+        "summary": "提交 · robot",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "RegionID": {
+                    "type": "string"
+                  },
+                  "Bot": {
+                    "type": "object"
+                  }
+                }
+              },
+              "example": {
+                "RegionID": "R1",
+                "Bot": {
+                  "ID": "OR-105",
+                  "Node": "R1-H",
+                  "Battery": 99
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/cabinet": {
+      "post": {
+        "summary": "提交 · cabinet",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "RegionID": {
+                    "type": "string"
+                  },
+                  "Box": {
+                    "type": "object"
+                  }
+                }
+              },
+              "example": {
+                "RegionID": "R1",
+                "Box": {
+                  "ID": "P-106",
+                  "Kind": "parcel",
+                  "Home": "R1-P",
+                  "Capacity": 8
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/node": {
+      "post": {
+        "summary": "提交 · node",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "RegionID": {
+                    "type": "string"
+                  },
+                  "Node": {
+                    "type": "object"
+                  }
+                }
+              },
+              "example": {
+                "RegionID": "R1",
+                "Node": {
+                  "Kind": "room",
+                  "Name": "302",
+                  "Building": "A栋",
+                  "Floor": "3",
+                  "X": 81,
+                  "Y": 20,
+                  "Seconds": 8,
+                  "Safe": true,
+                  "Parent": "R1-A"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/schedule": {
+      "post": {
+        "summary": "提交 · schedule",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "RegionID": {
+                    "type": "string"
+                  },
+                  "Schedule": {
+                    "type": "object"
+                  }
+                }
+              },
+              "example": {
+                "RegionID": "R1",
+                "Schedule": {
+                  "Name": "临时班次",
+                  "Start": 1797496510,
+                  "Capacity": 6,
+                  "Reserve": 600,
+                  "Robot": "OR-104",
+                  "Stops": "R1-A,R1-B",
+                  "Enabled": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/incident": {
+      "post": {
+        "summary": "提交 · incident",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "RegionID": {
+                    "type": "string"
+                  },
+                  "Number": {
+                    "type": "integer"
+                  },
+                  "Note": {
+                    "type": "string"
+                  },
+                  "Handler": {
+                    "type": "string"
+                  },
+                  "Action": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "RegionID": "R1",
+                "Number": 1,
+                "Note": "已核查",
+                "Handler": "值班员",
+                "Action": "close"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/clean": {
+      "post": {
+        "summary": "提交 · clean",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "RegionID": {
+                    "type": "string"
+                  },
+                  "Cabinet": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "RegionID": "R1",
+                "Cabinet": "W-103"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/dispatch": {
+      "post": {
+        "summary": "提交 · dispatch",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "RegionID": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "RegionID": "R1"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/route-resume": {
+      "post": {
+        "summary": "提交 · route-resume",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "RegionID": {
+                    "type": "string"
+                  },
+                  "Cabinet": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "RegionID": "R1",
+                "Cabinet": "W-103"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/topology": {
+      "post": {
+        "summary": "导入节点，父节点在前，追加至指定区域",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "RegionID": {
+                    "type": "string"
+                  },
+                  "Nodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              "example": {
+                "RegionID": "R1",
+                "Nodes": [
+                  {
+                    "ID": "H",
+                    "Kind": "hub",
+                    "Name": "中心",
+                    "Seconds": 10,
+                    "Safe": true,
+                    "X": 50,
+                    "Y": 50
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/customer/schedules": {
+      "get": {
+        "summary": "班次",
+        "tags": [
+          "客户"
+        ],
+        "parameters": [
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      }
+    },
+    "/courier/commissions": {
+      "get": {
+        "summary": "本人佣金",
+        "tags": [
+          "快递员"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        }
+      }
+    },
+    "/admin/orders/{id}/load-open": {
+      "post": {
+        "summary": "订单事件 · load-open",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Tail": {
+                    "type": "string"
+                  },
+                  "Cabinet": {
+                    "type": "string"
+                  },
+                  "External": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "Tail": "9527",
+                "Cabinet": "F-101",
+                "External": "MOCK-R101"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/orders/{id}/load-confirm": {
+      "post": {
+        "summary": "订单事件 · load-confirm",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Weight": {
+                    "type": "integer"
+                  },
+                  "Count": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "example": {
+                "Weight": 500,
+                "Count": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/orders/{id}/dispatch": {
+      "post": {
+        "summary": "订单事件 · dispatch",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Robot": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "Robot": "OR-101"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/orders/{id}/pause": {
+      "post": {
+        "summary": "订单事件 · pause",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/admin/orders/{id}/resume": {
+      "post": {
+        "summary": "订单事件 · resume",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/admin/orders/{id}/takeover": {
+      "post": {
+        "summary": "订单事件 · takeover",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/admin/orders/{id}/reassign": {
+      "post": {
+        "summary": "订单事件 · reassign",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Robot": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "Robot": "OR-102"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/orders/{id}/retry": {
+      "post": {
+        "summary": "订单事件 · retry",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/admin/orders/{id}/redeliver": {
+      "post": {
+        "summary": "订单事件 · redeliver",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/admin/orders/{id}/cancel": {
+      "post": {
+        "summary": "订单事件 · cancel",
+        "tags": [
+          "运营后台"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/customer/orders/{id}/cancel": {
+      "post": {
+        "summary": "订单事件 · cancel",
+        "tags": [
+          "客户"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/customer/orders/{id}/feedback": {
+      "post": {
+        "summary": "订单事件 · feedback",
+        "tags": [
+          "客户"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Note": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "Note": "请求核验"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/customer/orders/{id}/pickup-requests": {
+      "post": {
+        "summary": "订单事件 · pickup-requests",
+        "tags": [
+          "客户"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/customer/orders/{id}/withdraw": {
+      "post": {
+        "summary": "订单事件 · withdraw",
+        "tags": [
+          "客户"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/customer/orders/{id}/ticket": {
+      "post": {
+        "summary": "订单事件 · ticket",
+        "tags": [
+          "客户"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/customer/orders/{id}/collect": {
+      "post": {
+        "summary": "订单事件 · collect",
+        "tags": [
+          "客户"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Token": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "Token": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "/courier/tasks/{id}/claim": {
+      "post": {
+        "summary": "订单事件 · claim",
+        "tags": [
+          "快递员"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/courier/tasks/{id}/giveup": {
+      "post": {
+        "summary": "订单事件 · giveup",
+        "tags": [
+          "快递员"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/courier/tasks/{id}/fail": {
+      "post": {
+        "summary": "订单事件 · fail",
+        "tags": [
+          "快递员"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Note": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "Note": "无法找到包裹"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/courier/tasks/{id}/pickup-confirm": {
+      "post": {
+        "summary": "订单事件 · pickup-confirm",
+        "tags": [
+          "快递员"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/courier/tasks/{id}/load-open": {
+      "post": {
+        "summary": "订单事件 · load-open",
+        "tags": [
+          "快递员"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Tail": {
+                    "type": "string"
+                  },
+                  "Cabinet": {
+                    "type": "string"
+                  },
+                  "External": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "Tail": "9527",
+                "Cabinet": "F-101",
+                "External": "MOCK-R101"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/courier/tasks/{id}/load-confirm": {
+      "post": {
+        "summary": "订单事件 · load-confirm",
+        "tags": [
+          "快递员"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Weight": {
+                    "type": "integer"
+                  },
+                  "Count": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "example": {
+                "Weight": 500,
+                "Count": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "/devices/orders/{id}/load-open": {
+      "post": {
+        "summary": "订单事件 · load-open",
+        "tags": [
+          "柜机身份"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Cabinet": {
+                    "type": "string"
+                  },
+                  "Tail": {
+                    "type": "string"
+                  },
+                  "External": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "Cabinet": "F-101",
+                "Tail": "9527",
+                "External": "MOCK-R101"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/devices/orders/{id}/load-confirm": {
+      "post": {
+        "summary": "订单事件 · load-confirm",
+        "tags": [
+          "柜机身份"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Cabinet": {
+                    "type": "string"
+                  },
+                  "Weight": {
+                    "type": "integer"
+                  },
+                  "Count": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "example": {
+                "Cabinet": "F-101",
+                "Weight": 500,
+                "Count": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "/devices/orders/{id}/ticket": {
+      "post": {
+        "summary": "订单事件 · ticket",
+        "tags": [
+          "柜机身份"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Cabinet": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "Cabinet": "F-101"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/devices/orders/{id}/collect": {
+      "post": {
+        "summary": "订单事件 · collect",
+        "tags": [
+          "柜机身份"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Cabinet": {
+                    "type": "string"
+                  },
+                  "Token": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "Cabinet": "F-101",
+                "Token": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "/simulation/speed": {
+      "post": {
+        "summary": "0 暂停，支持 1、5、15 倍速",
+        "tags": [
+          "模拟时钟"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "RegionID": {
+                    "type": "string"
+                  },
+                  "Speed": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "example": {
+                "RegionID": "R1",
+                "Speed": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "/simulation/step": {
+      "post": {
+        "summary": "推进 1 到 300 秒",
+        "tags": [
+          "模拟时钟"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "RegionID": {
+                    "type": "string"
+                  },
+                  "Steps": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "example": {
+                "RegionID": "R1",
+                "Steps": 10
+              }
+            }
+          }
+        }
+      }
+    },
+    "/simulation/fault": {
+      "post": {
+        "summary": "指定 Robot 或 Cabinet，空 Fault 恢复",
+        "tags": [
+          "模拟时钟"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "RegionID": {
+                    "type": "string"
+                  },
+                  "Robot": {
+                    "type": "string"
+                  },
+                  "Fault": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "RegionID": "R1",
+                "Robot": "OR-101",
+                "Fault": "离线"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrations/food/orders": {
+      "post": {
+        "summary": "模拟接收",
+        "tags": [
+          "平台适配"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "RegionID": {
+                    "type": "string"
+                  },
+                  "Owner": {
+                    "type": "integer"
+                  },
+                  "External": {
+                    "type": "string"
+                  },
+                  "Destination": {
+                    "type": "string"
+                  },
+                  "Count": {
+                    "type": "integer"
+                  },
+                  "Tail": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "RegionID": "R1",
+                "Owner": 3,
+                "External": "EXT-2026-01",
+                "Destination": "R1-A1",
+                "Count": 1,
+                "Tail": "9527"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrations/food/callbacks": {
+      "post": {
+        "summary": "模拟状态应答，禁止直接改状态",
+        "tags": [
+          "平台适配"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "RegionID": {
+                    "type": "string"
+                  },
+                  "External": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "RegionID": "R1",
+                "External": "EXT-2026-01"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

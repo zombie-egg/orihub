@@ -1,0 +1,39 @@
+name: orihub
+services:
+  web:
+    image: orihub-local:demo
+    profiles: [web]
+    ports: ["127.0.0.1:8765:8765"]
+    environment:
+      AMAP_WEB_KEY: ${AMAP_WEB_KEY:-}
+      AMAP_JS_CODE: ${AMAP_JS_CODE:-}
+      ORIHUB_CONTAINER: "yes"
+      ORIHUB_MODE: ${ORIHUB_MODE:?}
+      FOOD_MODE: ${FOOD_MODE:?}
+      JWT_KEY: ${JWT_KEY:?}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?}
+    depends_on:
+      mysql: {condition: service_healthy}
+      redis: {condition: service_started}
+    read_only: true
+    cap_drop: [ALL]
+  mysql:
+    image: ${MYSQL_IMAGE:-mysql:8.0}
+    environment:
+      MYSQL_DATABASE: orihub_demo
+      MYSQL_USER: orihub
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?}
+      TZ: Asia/Shanghai
+    ports: ["127.0.0.1:13376:3306"]
+    volumes: [data:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 2s
+      retries: 50
+  redis:
+    image: ${REDIS_IMAGE:-redis:7-alpine}
+    ports: ["127.0.0.1:16376:6379"]
+volumes:
+  data:

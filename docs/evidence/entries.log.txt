@@ -1,0 +1,22 @@
+2:37:37 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v6.4.1   admin   ready in 313 ms
+
+  ➜  Local:   http://127.0.0.1:5180/admin/
+PASS admin 8765 SVG + login + avatar picker
+PASS admin 5180 SVG + login + avatar picker
+2:37:39 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v6.4.1   app   ready in 144 ms
+
+  ➜  Local:   http://127.0.0.1:5181/app/
+PASS app 8765 SVG + login + avatar picker
+PASS app 5181 SVG + login + avatar picker
+2:37:40 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v6.4.1   courier   ready in 131 ms
+
+  ➜  Local:   http://127.0.0.1:5182/courier/
+PASS courier 8765 SVG + login + avatar picker
+PASS courier 5182 SVG + login + avatar picker
+PASS Swagger UI operations 82

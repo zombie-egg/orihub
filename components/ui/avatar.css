@@ -1,0 +1,124 @@
+@layer theme,utilities;
+@import 'tailwindcss/theme.css' layer(theme) prefix(tw);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none) prefix(tw);
+@source "./*.tsx";
+.oh-picker {
+  width: min(392px, calc(100vw - 32px));
+  color: #19263f;
+  border-radius: 22px;
+  box-shadow: 0 20px 70px #07163233;
+  background: white;
+  overflow: hidden;
+  position: relative;
+  text-align: center;
+}
+.oh-picker .cover {
+  height: 94px;
+  background: linear-gradient(120deg, #dce8ff, #edf4ff);
+}
+.oh-picker .close {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  background: #ffffffbb;
+  color: #34445f;
+  font-size: 21px;
+  line-height: 1;
+}
+.oh-picker .inner {
+  padding: 0 24px 24px;
+  margin-top: -60px;
+}
+.oh-picker .main-face {
+  width: 124px;
+  height: 124px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  border: 5px solid white;
+  box-shadow: 0 5px 20px #2045a41c;
+  background: white;
+  position: relative;
+  overflow: hidden;
+}
+.oh-picker img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.oh-picker h2 {
+  font-size: 20px;
+  margin: 6px 0;
+}
+.oh-picker p {
+  color: var(--dim);
+  font-size: 13px;
+  margin: 0;
+}
+.oh-picker .choices {
+  margin: 22px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(9px, 3vw, 16px);
+}
+.oh-picker .choice {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.oh-picker .ring {
+  position: absolute;
+  inset: -5px;
+  border: 2px solid var(--blue);
+  border-radius: 50%;
+}
+.oh-picker .ring::after {
+  content: '✓';
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  line-height: 16px;
+  color: white;
+  background: var(--blue);
+  font-size: 11px;
+}
+.oh-picker .pick,
+.oh-picker .save {
+  font-weight: 550;
+  border-radius: 12px;
+  height: 44px;
+  width: 100%;
+  margin-top: 10px;
+  font-size: 14px;
+}
+.oh-picker .pick {
+  color: var(--blue);
+  background: #edf3ff;
+}
+.oh-picker .save {
+  background: var(--blue);
+  color: white;
+}
+.oh-picker .erase {
+  color: #697993;
+  font-size: 12px;
+  margin-top: 14px;
+}
+.oh-picker .err {
+  color: #ca3b32;
+}
+.oh-picker .slider {
+  width: 76%;
+  accent-color: var(--blue);
+  vertical-align: middle;
+}

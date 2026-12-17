@@ -1,0 +1,160 @@
+<script setup lang="ts">
+import { ref, computed, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { showConfirmDialog, showFailToast, showSuccessToast } from 'vant'
+import { useUserStore, clock, address, kinds, finished, money } from './store'
+import { get, post, role } from './request'
+import Robot from './Robot.vue'
+const s = useUserStore(),
+  route = useRoute(),
+  router = useRouter(),
+  app = role === 'app',
+  id = String(route.params.id)
+const path = (app ? 'customer/orders/' : 'courier/tasks/') + id + '/'
+const o = computed<any>(() => s.all.find((x) => x.ID === id)),
+  detail = ref<any>({}),
+  note = ref(''),
+  popup = ref(false)
+const canCancel = computed(
+  () =>
+    ['待接单', '已接单', '已预约'].includes(o.value.Status) ||
+    (o.value.Status === '待装柜' && o.value.Kind === 'food') ||
+    (o.value.Status === '待调度' && o.value.Kind === 'waste'),
+)
+watch(
+  () => s.time,
+  async () => {
+    if (o.value)
+      try {
+        detail.value = await get(path + 'tracking')
+      } catch (e: any) {
+        showFailToast(e.message)
+      }
+  },
+  { immediate: true },
+)
+async function act(a: string, q = '') {
+  const res = await s.run(async () => {
+    if (q) await showConfirmDialog({ title: q })
+    let Token = ''
+    if (a === 'collect') Token = (await post(path + 'ticket')).Token
+    return post(path + a, {
+      Token,
+      Note: note.value,
+      Count: o.value.Count,
+      Weight: o.value.Count * 480,
+    })
+  }, showFailToast)
+  if (res) {
+    showSuccessToast('操作成功')
+    if (['giveup', 'fail'].includes(a)) router.replace('/')
+  }
+}
+</script>
+<template>
+  <template v-if="o">
+    <div class="hero">
+      <small>{{ kinds[o.Kind] }} · {{ o.ID }}</small>
+      <h1>{{ o.Status }}</h1>
+      <p v-if="!finished(o)">
+        {{ o.Node ? address(o.Node) : o.Address }}<br />{{
+          o.Robot || '预计到达'
+        }}
+        · {{ clock(o.ETA) }}
+      </p>
+      <Robot />
+    </div>
+    <div v-if="!finished(o)" class="actions">
+      <template v-if="app">
+        <van-button
+          v-if="['提前待取', '到达待取', '等待投放'].includes(o.Status)"
+          type="primary"
+          block
+          :loading="s.busy"
+          @click="act('collect', '确认本人已在柜体旁？')"
+          >{{
+            o.Kind === 'waste' ? '确认投放并关盖' : '授权开门并确认取件'
+          }}</van-button
+        >
+        <template
+          v-if="['配送中', '待补送'].includes(o.Status) && o.Kind !== 'waste'"
+        >
+          <van-button
+            v-if="!o.EarlyState"
+            type="primary"
+            block
+            @click="act('pickup-requests')"
+            >申请提前{{ o.Kind === 'food' ? '取餐' : '取件' }}</van-button
+          >
+          <van-button v-else-if="o.Early" block @click="act('withdraw')"
+            >撤回提前取件</van-button
+          >
+        </template>
+      </template>
+      <template v-else>
+        <van-button
+          v-if="o.Status === '已接单'"
+          type="primary"
+          block
+          @click="act('pickup-confirm', '已由工作人员核验，确认取件？')"
+          >核验并确认取件</van-button
+        >
+        <van-button
+          v-if="o.Status === '待装柜' && o.Cabinet"
+          type="primary"
+          block
+          @click="act(o.DoorOpen ? 'load-confirm' : 'load-open')"
+          >{{ o.DoorOpen ? '确认装载并关门' : '申请开启指定格口' }}</van-button
+        >
+      </template>
+    </div>
+    <div class="card block">
+      <div class="bar">
+        <b>{{ o.Address }}</b
+        ><small>{{ o.Size }} × {{ o.Count }}</small>
+      </div>
+      <p v-if="o.Point">取件点 · {{ s.node(o.Point)?.Name }}</p>
+      <h3 v-if="!app && detail.PickupCode">
+        取件信息 · {{ detail.PickupCode }}
+      </h3>
+      <p v-if="o.Cabinet">
+        柜体 {{ o.Cabinet }} · {{ o.Slot }} 号格口 {{ o.Phase }}
+      </p>
+      <p v-if="o.EarlyState">{{ o.EarlyState }}</p>
+      <p v-if="o.Reason" class="warn">{{ o.Reason }}</p>
+      <p v-if="o.Note">备注 · {{ o.Note }}</p>
+      <p v-if="!app">锁定佣金 {{ money(o.Fee) }}</p>
+    </div>
+    <div class="bar">
+      <button
+        v-if="app && canCancel"
+        class="muted"
+        @click="act('cancel', '确认取消订单？')"
+      >
+        取消订单
+      </button>
+      <button v-if="app" class="link" @click="popup = true">问题反馈</button>
+      <template v-if="!app && o.Status === '已接单'"
+        ><button @click="act('giveup', '确认放弃该任务？')">放弃任务</button
+        ><button class="link" @click="popup = true">无法取件</button></template
+      >
+    </div>
+    <h3 class="section">订单进度</h3>
+    <div class="events card">
+      <div v-for="v in detail.Events" :key="v.ID" class="event">
+        {{ v.Message }}<small>{{ v.Kind }} · {{ clock(v.At, true) }}</small>
+      </div>
+    </div>
+    <van-dialog
+      v-model:show="popup"
+      title="提交反馈"
+      show-cancel-button
+      @confirm="act(app ? 'feedback' : 'fail')"
+      ><van-field
+        v-model="note"
+        maxlength="80"
+        type="textarea"
+        placeholder="请描述问题，勿填取件码"
+    /></van-dialog> </template
+  ><van-empty v-else description="找不到可查看的订单" />
+</template>

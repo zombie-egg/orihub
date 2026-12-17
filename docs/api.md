@@ -1,0 +1,33 @@
+# API 调用示例
+
+[Swagger UI](http://127.0.0.1:8765/swagger/index.html) 读取 [OpenAPI](openapi.yaml)。如需修改描述，编辑 generate-openapi.mjs 后运行 `node docs/generate-openapi.mjs` 再构建。请求使用 JSON，业务字段使用 PascalCase。响应包含 code、msg、data，成功为 0。401 表示需要登录，403 为权限不足，404 为不存在，409 为业务冲突。时间为 Unix 秒，金额为整数分。
+
+以下命令仅连接本机。登录后把令牌存在当前 shell 临时变量中，避免写入代码或输出到日志。
+
+```sh
+api=http://127.0.0.1:8765/api
+token=$(curl -fsS "$api/auth/login" -H 'Content-Type: application/json' \
+  -d '{"Username":"student","Password":"Orihub2026!"}' | node -p 'JSON.parse(require("fs").readFileSync(0)).data.Token')
+curl -fsS "$api/customer/orders?page=1&pageSize=10" -H "x-token: $token"
+curl -fsS "$api/customer/orders" -H "x-token: $token" \
+  -H 'Content-Type: application/json' -H 'Idempotency-Key: example-parcel-01' \
+  -d '{"RegionID":"R1","Kind":"parcel","Destination":"R1-A1","Point":"R1-P","Size":"小","Count":1,"Code":"TEST-A"}'
+curl -fsS "$api/customer/orders" -H "x-token: $token" \
+  -H 'Content-Type: application/json' -H 'Idempotency-Key: example-waste-01' \
+  -d '{"RegionID":"R1","Kind":"waste","Destination":"R1-A1","Size":"其他垃圾","Count":1}'
+curl -N "$api/realtime/stream" -H "x-token: $token"
+```
+
+按 Ctrl+C 结束订阅。预约垃圾时从 GET /customer/schedules 的返回中取班次 ID，写入请求字段 Run。HTTP 前缀均为 /api。业务写请求建议设置 Idempotency-Key，重试使用同一个键和同一份有效载荷，不同操作换键。
+
+- GET /customer/orders/{id}/tracking 获取本人详情。POST /customer/orders/{id}/pickup-requests 申请提前取件，withdraw 撤回。安全停靠后向 ticket 发送空对象，将返回的 Token 提交给 collect。该令牌与登录令牌不同。
+- 快递员使用 /courier/tasks/{id}/claim、pickup-confirm、load-open、load-confirm。最后一步提交 Count 与 Weight，单位为件和克。
+- 后台模拟订单使用 POST /admin/food。设备身份通过 /devices/orders/{id}/load-open 提交 Cabinet、Tail，碰撞时补 External。load-confirm 还需 Cabinet、Count、Weight。模拟平台入口 /integrations/food/orders 与 /integrations/food/callbacks 只接受超级管理员演示会话。
+- GET /auth/avatar 和 POST /auth/avatar 只读写本人。Preset 从 1 至 4 为默认头像，0 为图库。Photo 是 JPEG data URI，删除须设置 Delete 为 true 并指定默认头像。
+- [可执行接口测试](../tests/api.mjs) 展示完整请求顺序、冲突和权限断言。测试脚本仅连接 8766 隔离服务。
+
+## 地图标注
+
+- 登录后的后台、客户与快递员可调用 `GET /api/auth/map-config`。返回 `Enabled`。启用时另含前端 JS Key，并设置仅用于同源高德代理的 HttpOnly 会话 Cookie。服务端只代理地图初始化与地点搜索。
+- 运营后台调用 `POST /api/admin/region-map`。请求示例为 `{"RegionID":"R1","Region":{"MapRevision":0,"MapPath":[[110.04,18.51]]}}`，坐标仅作示例，使用 GCJ-02 经度、纬度。请求使用当前快照中的版本。空数组清空，单点定位，3–120 点组成简单多边形，无需重复首点。普通区域修改保留原标注。
+- 成功返回新区域对象，版本加一。跨区域越权返回 403，非法图形或版本过期返回 409。快照按原授权范围返回标注。

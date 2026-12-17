@@ -1,0 +1,9 @@
+[
+ {"ID":"root","Name":"总服务站","Kind":"hub","Safe":true,"X":40,"Y":50,"Seconds":8},
+ {"ID":"F","Parent":"root","Name":"餐柜站","Kind":"food","Safe":true,"X":12,"Y":24,"Seconds":8},
+ {"ID":"P","Parent":"root","Name":"快递站","Kind":"parcel","Safe":true,"X":12,"Y":74,"Seconds":8},
+ {"ID":"W","Parent":"root","Name":"垃圾收集点","Kind":"waste","Safe":true,"X":41,"Y":85,"Seconds":8},
+ {"ID":"C","Parent":"root","Name":"充电站","Kind":"charge","Safe":true,"X":42,"Y":15,"Seconds":8},
+ {"ID":"hall","Parent":"root","Name":"北侧大厅","Kind":"safe","Safe":true,"Building":"1栋","Floor":"1","X":67,"Y":50,"Seconds":8},
+ {"ID":"room","Parent":"hall","Name":"301","Kind":"room","Safe":true,"Building":"1栋","Floor":"3","X":85,"Y":25,"Seconds":10}
+]

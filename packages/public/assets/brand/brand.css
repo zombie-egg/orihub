@@ -1,0 +1,16 @@
+.brand {
+  display: block;
+  width: var(--brand-width, 158px);
+  max-width: 100%;
+  aspect-ratio: 188 / 36;
+  flex: none;
+  background: url('./orihub.svg') center / contain no-repeat;
+}
+.brand-inverse {
+  background-image: url('./orihub.svg#inverse');
+}
+.brand-compact {
+  width: 36px;
+  aspect-ratio: 52 / 34;
+  background-image: url('./mark.svg');
+}
