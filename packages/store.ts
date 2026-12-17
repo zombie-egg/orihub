@@ -37,13 +37,15 @@ export function deliveryPosition(o: any) {
 export const finished = (o: any) =>
   ['已完成', '已退回', '已取消'].includes(o.Status)
 export const tone = (s: string) =>
-  /完成|结算$|正常|空闲|关闭|已收集/.test(s) && !s.startsWith('待')
-    ? 'green'
-    : /退回|异常|故障|暂停|取消|延误/.test(s)
-      ? 'red'
-      : /待|预约|停靠|充电/.test(s)
-        ? 'orange'
-        : 'blue'
+  s === '已取消'
+    ? 'cancelled'
+    : /完成|结算$|正常|空闲|关闭|已收集/.test(s) && !s.startsWith('待')
+      ? 'green'
+      : /退回|异常|故障|暂停|取消|延误/.test(s)
+        ? 'red'
+        : /待|预约|停靠|充电/.test(s)
+          ? 'orange'
+          : 'blue'
 export const useUserStore = defineStore('user', () => {
   const data = ref<any>(null),
     region = ref(''),

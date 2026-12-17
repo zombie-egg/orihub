@@ -255,6 +255,7 @@ for (const [prefix, actions] of Object.entries({
       dispatch: { Robot: 'OR-101' },
       reassign: { Robot: 'OR-102' },
       collect: { Token: '' },
+      cancel: { CancelReason: '机器人超时未到' },
       feedback: { Note: '请求核验' },
       fail: { Note: '无法找到包裹' },
     }[action]

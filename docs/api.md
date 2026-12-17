@@ -26,6 +26,12 @@ curl -N "$api/realtime/stream" -H "x-token: $token"
 - GET /auth/avatar 和 POST /auth/avatar 只读写本人。Preset 从 1 至 4 为默认头像，0 为图库。Photo 是 JPEG data URI，删除须设置 Delete 为 true 并指定默认头像。
 - [可执行接口测试](../tests/api.mjs) 展示完整请求顺序、冲突和权限断言。测试脚本仅连接 8766 隔离服务。
 
+## 订单取消
+
+客户和管理员的订单视图返回 `CanCancel`。调用 `POST /api/customer/orders/{id}/cancel` 或 `POST /api/admin/orders/{id}/cancel`，提交 `{"CancelReason":"机器人超时未到"}`。选择「其他」时直接传入具体原因，长度为 1–120 字。取消后 `Order.Status` 为「已取消」，`CancelBy`、`CancelAt`、`CancelFrom`、`CancelReason` 分别记录来源、区域模拟时间、原状态和具体原因。快递员不可查看客户填写的取消原因。
+
+服务端在写事务内校验最新状态。已装柜的外卖、已核验取件的快递、已投放的垃圾、结束的订单及柜门未关闭时均拒绝取消。取消与确认投放并发时，仅先成功的操作生效。使用同一个幂等键重试，不会重复释放容量。
+
 ## 地图标注
 
 - 登录后的后台、客户与快递员可调用 `GET /api/auth/map-config`。返回 `Enabled`。启用时另含前端 JS Key，并设置仅用于同源高德代理的 HttpOnly 会话 Cookie。服务端只代理地图初始化与地点搜索。

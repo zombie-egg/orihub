@@ -28,7 +28,7 @@ const tab = ref(
 )
 const config: any = {
   Orders:
-    'ID 订单号 154,Kind 业务 86,Source 来源,Region 区域,Address 目的地址 120,Status 订单状态 110,Cabinet 柜体,Robot 底盘,ETA 预计到达 120,Reason 异常或等待原因 160',
+    'ID 订单号 154,Kind 业务 86,Source 来源,Region 区域,Address 目的地址 120,Status 订单状态 110,Explanation 取消或异常原因 190,Cabinet 柜体,Robot 底盘,ETA 预计到达 120',
   Robots:
     'ID 底盘编号,Region 所属区域,Position 当前位置 130,Status 运行状态 106,Battery 电量,Health 健康状态,Heartbeat 最后心跳 118,Cabinet 关联柜体,Count 任务',
   Cabinets:
@@ -91,6 +91,10 @@ function enrich(a: any) {
       .map((o) => o.Slot)
       .join(' / ')
   }
+  if (k === 'Orders')
+    r.Explanation = a.CancelReason
+      ? a.CancelBy + '取消 · ' + a.CancelReason
+      : a.Reason
   if (k === 'Regions') {
     r.Geo = !a.MapPath?.length
       ? '未标注'
@@ -190,7 +194,9 @@ const value = (row: any, k: string) =>
   ['At', 'Updated', 'Created', 'Start', 'Heartbeat', 'Expires', 'ETA'].includes(
     k,
   )
-    ? clock(row[k], true)
+    ? k === 'ETA' && row.Status === '已取消'
+      ? '—'
+      : clock(row[k], true)
     : row[k] === 0
       ? 0
       : row[k] || '—'

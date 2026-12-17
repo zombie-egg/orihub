@@ -45,6 +45,9 @@ const list = computed(() =>
     </div>
     <h3>{{ s.area(o.RegionID)?.Name }} · {{ o.Address }}</h3>
     <p>{{ o.ID }} · {{ clock(o.Created, true) }}</p>
+    <p v-if="app && o.CancelReason">
+      {{ o.CancelBy }}取消 · {{ o.CancelReason }}
+    </p>
     <p v-if="o.Reason" class="warn">{{ o.Reason }}</p>
   </button>
   <van-empty v-if="!list.length" description="暂无匹配记录" />

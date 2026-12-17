@@ -108,6 +108,10 @@ small {
   border-radius: 50%;
   background: currentColor;
 }
+.cancelled {
+  color: #53637e;
+  background: #eef1f6;
+}
 .orange,
 .food {
   color: #c46413;

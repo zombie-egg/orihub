@@ -16,6 +16,7 @@ type engine struct {
 	r  *Region
 }
 type Input struct {
+	CancelReason                                                                                                                                           string
 	Address                                                                                                                                                SavedAddress
 	AddressID                                                                                                                                              string
 	Nodes                                                                                                                                                  []Node
@@ -313,17 +314,11 @@ func (e engine) action(o *Order, u *SysUser, action string, x Input) any {
 		e.state(o, "待调度")
 	case "cancel":
 		permit(admin || customer)
-		need(slices.Contains([]string{"待接单", "已接单", "已预约", "待装柜"}, o.Status) || o.Kind == "waste" && o.Status == "待调度" && o.Cabinet == "", "已交接或正在执行，无法取消")
-		need(o.Kind != "parcel" || o.Status != "待装柜", "已取件，请反馈给工作人员")
-		if o.Run != "" {
-			s := e.run(o.Run)
-			s.Used -= o.Count
-			save(tx, s)
+		by := "客户"
+		if admin {
+			by = "管理员"
 		}
-		e.release(o)
-		o.Code = ""
-		o.Tail = ""
-		e.state(o, "已取消")
+		e.cancelOrder(o, by, x.CancelReason)
 	case "feedback":
 		permit(customer)
 		need(strings.TrimSpace(x.Note) != "" && len(x.Note) <= 400, "请填写反馈")

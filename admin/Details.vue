@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
+import { ElMessageBox } from 'element-plus'
 import { useUserStore, address, clock, tone, finished } from '../packages/store'
 import { get } from '../packages/request'
 import Kind from '../packages/Kind.vue'
@@ -17,11 +18,25 @@ const f = reactive({
 const route = computed(() =>
   s.data.Routes.find((r) => r.Cabinet === o.value.Cabinet),
 )
-const ready = computed(
-  () =>
-    ['待装柜', '待接单', '已接单', '已预约'].includes(o.value.Status) ||
-    (o.value.Kind === 'waste' && o.value.Status === '待调度'),
-)
+async function cancelOrder() {
+  const order = o.value
+  const answer = await ElMessageBox.prompt(
+    '请填写取消原因，客户可查看该原因。',
+    '确认取消订单？',
+    {
+      inputPlaceholder: '请输入原因（最多 120 字）',
+      inputValidator: (v: string) =>
+        (!!v?.trim() && v.trim() !== '其他' && [...v.trim()].length <= 120) ||
+        '请填写 1–120 字的具体原因',
+      confirmButtonText: '确认取消',
+      cancelButtonText: '暂不取消',
+    },
+  ).catch(() => null)
+  if (answer)
+    await apply('admin/orders/' + order.ID + '/cancel', {
+      CancelReason: answer.value,
+    })
+}
 watch(
   () => s.time,
   async () => {
@@ -69,15 +84,30 @@ async function act(a: string, q = '') {
           }}</el-descriptions-item
         >
         <el-descriptions-item label="柜体 / 格口"
-          >{{ o.Cabinet || '待分配' }} {{ o.Slot }}</el-descriptions-item
+          >{{ o.Cabinet || (finished(o) ? '未分配' : '待分配') }}
+          {{ o.Slot }}</el-descriptions-item
         >
-        <el-descriptions-item label="实时位置"
+        <el-descriptions-item v-if="!finished(o)" label="实时位置"
           >{{ address(o.Node) }} {{ o.Robot }}
           {{ o.Phase }}</el-descriptions-item
         >
-        <el-descriptions-item label="预计到达">{{
+        <el-descriptions-item v-if="!finished(o)" label="预计到达">{{
           clock(o.ETA, true)
         }}</el-descriptions-item>
+        <template v-if="o.CancelAt">
+          <el-descriptions-item label="取消信息"
+            >{{ o.CancelBy }}取消 ·
+            {{ clock(o.CancelAt, true) }}</el-descriptions-item
+          >
+          <el-descriptions-item label="取消前状态">{{
+            o.CancelFrom
+          }}</el-descriptions-item>
+          <el-descriptions-item label="取消原因"
+            ><span style="overflow-wrap: anywhere">{{
+              o.CancelReason
+            }}</span></el-descriptions-item
+          >
+        </template>
         <el-descriptions-item v-if="o.Reason" label="原因">{{
           o.Reason
         }}</el-descriptions-item>
@@ -161,14 +191,10 @@ async function act(a: string, q = '') {
             @click="act('retry')"
             >重试</el-button
           >
-          <el-button
-            v-if="ready"
-            type="danger"
-            plain
-            @click="act('cancel', '确认取消订单？')"
+          <el-button v-if="o.CanCancel" type="danger" plain @click="cancelOrder"
             >取消订单</el-button
           >
-          <small v-if="!route && !ready && o.Status !== '待调度'"
+          <small v-if="!route && !o.CanCancel && o.Status !== '待调度'"
             >等待交接反馈</small
           >
         </div></template

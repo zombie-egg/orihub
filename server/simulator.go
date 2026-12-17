@@ -122,6 +122,9 @@ func (e engine) advance(route *Route, dt int) {
 		}
 		return
 	}
+	if !moving(route) && c.Kind == "waste" && route.Run == "" && c.Used == 0 && e.current(route) == nil && e.releaseUncollectedModule(route, b, c) {
+		return
+	}
 	phase := func(p string) { route.Phase = p; route.Since = r.Now; b.Status = p; save(tx, b); save(tx, route) }
 	move := func(to string) bool {
 		ok := hardware.Move(e, b, to, dt)
@@ -240,7 +243,7 @@ func (e engine) advance(route *Route, dt int) {
 			save(tx, s)
 		}
 		if c.Kind == "waste" {
-			c.Clean = false
+			c.Clean = c.Used == 0
 		} else {
 			c.Used = 0
 		}
@@ -330,7 +333,7 @@ func (e engine) cancelRun(s *Schedule) {
 	s.Enabled = false
 	for _, o := range rows[Order](e.tx, "run=? and status='已预约'", s.ID) {
 		e.event(&o, "通知", "班次已取消，请重新预约")
-		e.state(&o, "已取消")
+		e.markCancelled(&o, "系统", "收运班次已取消")
 	}
 	s.Used = 0
 	save(e.tx, s)

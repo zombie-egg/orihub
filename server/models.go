@@ -68,6 +68,8 @@ type Schedule struct {
 	Enabled                              bool
 }
 type Order struct {
+	CancelBy, CancelReason, CancelFrom                                                                           string
+	CancelAt                                                                                                     int64
 	ID                                                                                                           string `gorm:"size:40;primaryKey"`
 	External                                                                                                     string `gorm:"size:80;uniqueIndex"`
 	RegionID                                                                                                     string `gorm:"index"`

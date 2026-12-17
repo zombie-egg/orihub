@@ -32,8 +32,12 @@ func scope(tx *gorm.DB, u *SysUser, region string) *gorm.DB {
 }
 func orderView(tx *gorm.DB, u *SysUser, o Order, detail bool) gin.H {
 	result := gin.H{}
+	if u.AuthorityId <= 3 {
+		result["CanCancel"] = o.canCancel()
+	}
 	if u.AuthorityId == 4 {
 		o.Reason = ""
+		o.CancelReason = ""
 		if o.Courier != u.ID {
 			o.Fee = u.Fee
 			o.Note = ""
@@ -66,6 +70,9 @@ func orderView(tx *gorm.DB, u *SysUser, o Order, detail bool) gin.H {
 		c := get[Cabinet](tx, o.Cabinet)
 		result["Node"] = get[Node](tx, c.Node)
 		result["DoorOpen"] = c.Door == o.ID
+		if c.Door != "" {
+			result["CanCancel"] = false
+		}
 		if routes := rows[Route](tx, "cabinet=?", c.ID); len(routes) > 0 {
 			r := routes[0]
 			b := get[Robot](tx, r.Robot)

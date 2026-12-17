@@ -13,6 +13,7 @@ import {
 } from './store'
 import { get, post, role } from './request'
 import Robot from './Robot.vue'
+import CancelOrder from './CancelOrder.vue'
 const s = useUserStore(),
   route = useRoute(),
   router = useRouter(),
@@ -23,12 +24,15 @@ const o = computed<any>(() => s.all.find((x) => x.ID === id)),
   detail = ref<any>({}),
   note = ref(''),
   popup = ref(false)
-const canCancel = computed(
-  () =>
-    ['待接单', '已接单', '已预约'].includes(o.value.Status) ||
-    (o.value.Status === '待装柜' && o.value.Kind === 'food') ||
-    (o.value.Status === '待调度' && o.value.Kind === 'waste'),
-)
+const late = computed(() => {
+  const order = o.value
+  return (
+    order?.CanCancel &&
+    order.Kind === 'waste' &&
+    order.Status !== '等待投放' &&
+    (order.ETA || order.Deadline) < s.area(order.RegionID)?.Now
+  )
+})
 watch(
   () => s.time,
   async () => {
@@ -128,17 +132,39 @@ async function act(a: string, q = '') {
       </p>
       <p v-if="o.EarlyState">{{ o.EarlyState }}</p>
       <p v-if="o.Reason" class="warn">{{ o.Reason }}</p>
+      <p v-if="app && o.CancelReason" class="cancellation">
+        {{ o.CancelBy }}取消 · {{ clock(o.CancelAt, true) }}<br />取消原因 ·
+        {{ o.CancelReason }}
+      </p>
+      <p
+        v-if="app && o.Kind === 'waste' && o.CanCancel"
+        :class="{ warn: late }"
+      >
+        {{
+          late ? '已超过预计到达时间，可取消订单。' : '确认投放前可取消订单。'
+        }}
+      </p>
+      <p
+        v-else-if="
+          app &&
+          !finished(o) &&
+          !o.CanCancel &&
+          !(o.Kind === 'food' && o.Status === '待装柜')
+        "
+      >
+        {{
+          o.Kind === 'waste'
+            ? '已确认投放'
+            : o.Kind === 'parcel'
+              ? '快递员已取件'
+              : '餐品已装柜'
+        }}，无法取消订单。
+      </p>
       <p v-if="o.Note">备注 · {{ o.Note }}</p>
       <p v-if="!app">锁定佣金 {{ money(o.Fee) }}</p>
     </div>
     <div class="bar">
-      <button
-        v-if="app && canCancel"
-        class="muted"
-        @click="act('cancel', '确认取消订单？')"
-      >
-        取消订单
-      </button>
+      <CancelOrder v-if="app && o.CanCancel" :order="o" />
       <button v-if="app" class="link" @click="popup = true">问题反馈</button>
       <template v-if="!app && o.Status === '已接单'"
         ><button @click="act('giveup', '确认放弃该任务？')">放弃任务</button

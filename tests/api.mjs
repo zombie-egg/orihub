@@ -258,7 +258,7 @@ const roomOrder = await customer('orders', {
   AddressID: newID,
 })
 assert.equal(roomOrder.Address, 'B栋 2层 自填房间')
-await act(roomOrder.ID, 'cancel')
+await act(roomOrder.ID, 'cancel', { CancelReason: '下错单了' })
 await studentAuth('address', {
   Address: { ...userAddress, ID: newID, Building: '未开通楼' },
 })
@@ -443,6 +443,8 @@ assert.equal(
   'sensitive-demo',
 )
 await call(winner, task + 'pickup-confirm', {})
+await act(p.ID, 'cancel', { CancelReason: '已取件不可取消' }, 409)
+await A(ord(p.ID) + 'cancel', { CancelReason: '管理员也不能撤销运输' }, 409)
 await call(winner, task + 'load-open', {})
 for (let i = 0; i < 2; i++)
   await call(
@@ -478,20 +480,82 @@ const waste = {
   Count: 1,
   Size: '其他垃圾',
 }
+const why = { CancelReason: '机器人超时未到' }
+const pre = await customer('orders', waste)
+assert.equal(pre.Status, '接柜中')
+for (const CancelReason of ['', '   ', '其他', 'a'.repeat(121)])
+  await act(pre.ID, 'cancel', { CancelReason }, 409)
+await call('student2', 'customer/' + ord(pre.ID) + 'cancel', why, 403)
+await act(pre.ID, 'cancel', why)
+assert(!(await snap()).Routes.some((r) => r.Cabinet === pre.Cabinet))
+const paused = await customer('orders', waste)
+await A(ord(paused.ID) + 'pause')
+await A(ord(paused.ID) + 'cancel', { CancelReason: '无需再次派车' })
+assert.equal((await track(paused.ID)).CancelBy, '管理员')
+await A('route-resume', { Cabinet: paused.Cabinet })
+await step(1)
+assert(!(await snap()).Routes.some((rt) => rt.Cabinet === paused.Cabinet))
+const delayed = await customer('orders', waste)
+await until(delayed.ID, '收运中')
+const assigned = (await snap()).Routes.find(
+  (r) => r.Cabinet === delayed.Cabinet,
+)
+await step(10)
+await fault({ Robot: assigned.Robot }, '离线')
+await step(90)
+assert(
+  (await snap()).Regions.find((r) => r.ID === 'R1').Now >
+    (await track(delayed.ID)).ETA,
+)
+const cancelPath = ord(delayed.ID) + 'cancel'
+assert((await api('admin/' + ord(delayed.ID) + 'tracking')).CanCancel)
+for (let i = 0; i < 2; i++) await customer(cancelPath, why, 200, 'late-cancel')
+await customer(cancelPath, why, 409)
+const cancelled = await track(delayed.ID)
+assert.equal(cancelled.Status, '已取消')
+assert.equal(cancelled.CancelReason, why.CancelReason)
+assert.equal(cancelled.CancelFrom, '收运中')
+assert.equal(cancelled.CancelBy, '客户')
+assert(cancelled.CancelAt > 0)
+const afterCancel = await snap()
+assert(!afterCancel.Tasks.some((t) => t.OrderID === delayed.ID))
+assert.equal(afterCancel.Cabinets.find((c) => c.ID === delayed.Cabinet).Used, 0)
+assert(
+  afterCancel.Routes.some(
+    (r) => r.ID === assigned.ID && r.Paused && r.Phase === '归还中',
+  ),
+)
+await fault({ Robot: assigned.Robot }, '')
+await A('route-resume', { Cabinet: delayed.Cabinet })
+await step(90)
+assert.equal((await track(delayed.ID)).Status, '已取消')
+assert((await snap()).Cabinets.find((c) => c.ID === delayed.Cabinet).Clean)
+const atDoor = await customer('orders', waste)
+await until(atDoor.ID, '等待投放')
+const oldTicket = await act(atDoor.ID, 'ticket')
+await act(atDoor.ID, 'cancel', { CancelReason: '已自行处理' })
+await act(atDoor.ID, 'collect', oldTicket, 409)
+await step(110)
+assert.equal((await track(atDoor.ID)).Status, '已取消')
+console.log(
+  'PASS pre-lock, paused late arrival, safe return, idempotency and ticket invalidation',
+)
 const w = await customer('orders', waste)
 assert.equal(w.Status, '接柜中')
 const waiting = await customer('orders', waste)
 assert.equal(waiting.Status, '待调度')
-await act(waiting.ID, 'cancel')
+await act(waiting.ID, 'cancel', { CancelReason: '等待时间太长' })
 await until(w.ID, '等待投放')
 await collect(w.ID)
+await act(w.ID, 'cancel', why, 409)
+assert.equal((await api('admin/' + ord(w.ID) + 'tracking')).CanCancel, false)
 await until(w.ID, '已完成')
 const dirty = (await snap()).Cabinets.find((v) => v.ID === w.Cabinet)
 assert.equal(dirty.Kind, 'waste')
 assert.equal(dirty.Clean, false)
 const blocked = await customer('orders', waste)
 assert.equal(blocked.Status, '待调度')
-await act(blocked.ID, 'cancel')
+await act(blocked.ID, 'cancel', { CancelReason: '计划有变' })
 await A('clean', { Cabinet: w.Cabinet })
 console.log(
   'PASS immediate waste, queue, cancellation, collection, cleaning gate',
@@ -512,6 +576,8 @@ await A('schedule', {
 const run = (await snap()).Schedules.find((v) => v.Name === '混合测试')
 const reserved = await customer('orders', { ...waste, Run: run.ID })
 await customer('orders', { ...waste, Run: run.ID }, 409)
+await A('schedule', { Schedule: { ...run, Capacity: 2 } })
+const shared = await customer('orders', { ...waste, Run: run.ID })
 const f = await food(4)
 await load(f)
 const par = await customer('orders', parcel)
@@ -530,6 +596,13 @@ assert.equal(mixed.length, 3)
 assert.equal(new Set(mixed.map((rt) => rt.Robot)).size, 3)
 assert.equal(new Set(mixed.map((rt) => rt.Cabinet)).size, 3)
 assert.equal(mixed.find((rt) => rt.Run === run.ID).Robot, 'OR-104')
+await until(shared.ID, '收运中')
+await act(shared.ID, 'cancel', { CancelReason: '临时要出门' })
+const reduced = await snap()
+assert.equal(reduced.Schedules.find((s) => s.ID === run.ID).Used, 1)
+assert(reduced.Tasks.some((t) => t.OrderID === reserved.ID))
+assert(!reduced.Tasks.some((t) => t.OrderID === shared.ID))
+await act(f.ID, 'cancel', why, 409)
 await until(f.ID, '到达待取')
 await collect(f.ID)
 await until(par.ID, '到达待取')
@@ -581,7 +654,7 @@ const moved = await track(unloaded.ID)
 assert.equal(moved.Status, '待装柜')
 assert(moved.Cabinet && moved.Cabinet !== loaded.Cabinet)
 assert.notEqual((await track(loaded.ID)).Status, '待调度')
-await act(unloaded.ID, 'cancel')
+await act(unloaded.ID, 'cancel', { CancelReason: '地址填错了' })
 await until(loaded.ID, '到达待取')
 await collect(loaded.ID)
 await step(100)
@@ -601,6 +674,51 @@ await step(110)
 console.log(
   'PASS batch release, reassigned unopened slot and concurrent dispatch',
 )
+await A('clean', { Cabinet: w.Cabinet })
+const loneStart = (await snap()).Regions.find((v) => v.ID === 'R1').Now + 10
+await A('schedule', {
+  Schedule: {
+    Name: '保留固定站点',
+    Stops: 'R1-A',
+    Robot: 'OR-104',
+    Start: loneStart,
+    Reserve: 60,
+    Capacity: 2,
+    Enabled: true,
+  },
+})
+const loneRun = (await snap()).Schedules.find((v) => v.Name === '保留固定站点')
+const only = await customer('orders', { ...waste, Run: loneRun.ID })
+await until(only.ID, '收运中')
+await act(only.ID, 'cancel', why)
+const activeRun = await snap()
+const fixed = activeRun.Routes.find((rt) => rt.Run === loneRun.ID)
+assert(
+  activeRun.Tasks.some(
+    (t) => t.RouteID === fixed.ID && t.Kind === '固定停靠' && !t.OrderID,
+  ),
+)
+await step(210)
+const done = (await snap()).Schedules.find((v) => v.ID === loneRun.ID)
+assert.equal(done.Status, '已完成')
+assert.equal(done.Done, 0)
+const contest = await customer('orders', waste)
+await until(contest.ID, '等待投放')
+const ticket = await act(contest.ID, 'ticket')
+const outcomes = await Promise.all(
+  ['cancel', 'collect'].map((action) =>
+    fetch(url + 'customer/' + ord(contest.ID) + action, {
+      method: 'POST',
+      headers: { 'x-token': tokens.student },
+      body: JSON.stringify(action === 'cancel' ? why : ticket),
+    }),
+  ),
+)
+assert.deepEqual(outcomes.map((r) => r.status).sort(), [200, 409])
+const finalStatus = outcomes[0].ok ? '已取消' : '已完成'
+await step(110)
+assert.equal((await track(contest.ID)).Status, finalStatus)
+console.log('PASS simultaneous cancellation and deposit only commit once')
 const restart = await food(6)
 await A(ord(restart.ID) + 'load-open', {
   Cabinet: restart.Cabinet,
