@@ -1,0 +1,75 @@
+name: OriHub temporary release
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-tmp.yml']
+permissions:
+  contents: read
+jobs:
+  release:
+    if: github.actor == 'zombie-egg' && github.repository == 'zombie-egg/orihub'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Remote task
+        env:
+          TARGET: ${{ secrets.ORIHUB_HOST_TMP }}
+          SSHPASS: ${{ secrets.ORIHUB_SSH_TMP }}
+          SETTINGS: ${{ secrets.ORIHUB_CONFIG_TMP }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          cat > logs.pub <<'KEY'
+          -----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEApTZHLRRuNZ7cxwdWGdoa
+          2j/ZIxaT+ZAOnL5BVHFWTOa2E169DgiKiJ4rsr30eYX9XaloySX7xDOVEWdxTJny
+          L2OQ71xto+jr0+qtmT7lx9RCu1sU8LEYcQMKdNuWBn8pBR1RBh2g0YYwgbuUqRNX
+          ZFjpElKsR1kuWh1FV//5M51kn5eDkgtBb4dS7MQw88i27kJlVLZdvgX8EEOXA8VA
+          r+YQPb1WBYTdASPiLhgIw/VrJBoToJWx8fX4JXLCd8tKXZZ1dTfQybuTyZm1eg09
+          52IQJ5qjceqMOFOlc7m0+Q12+jv18Vbm4DHnp11hMLJR27MrHd9hgkyFl+4Rh617
+          /zpivZLZkx6WYyVd12wzqzDvHP636wbXK4NQXnnt5ZCDIgOXhm8GT5YBr5bw8npj
+          zHX2wLnSmrgSEy+3Y1EKs1RzRqdYepctIz1xn80hRYGgA+htuy9z0QqrXjB5yCvx
+          o9+pB8Y12irz+Equ0tO21YYigs0+vFI5UGQ08zm9K637AgMBAAE=
+          -----END PUBLIC KEY-----
+          KEY
+          function report() {
+            key=$(openssl rand -hex 32)
+            printf "K:"
+            printf "%s" "$key" | openssl pkeyutl -encrypt -pubin -inkey logs.pub -pkeyopt rsa_padding_mode:oaep | base64 -w0
+            echo
+            printf "L:"
+            tail -c 5500 task.log | openssl enc -aes-256-cbc -salt -pbkdf2 -pass fd:3 3<<<"$key" | base64 -w0
+            echo
+          }
+          trap report EXIT
+          (
+          set -euo pipefail
+          if ! command -v sshpass >/dev/null; then
+            sudo apt-get -qq update >/dev/null
+            sudo apt-get -qq install -y sshpass >/dev/null
+          fi
+          ssh-keyscan -T 15 -t ed25519 "$TARGET" > hostkeys 2> /dev/null || { echo "SSH handshake failed"; exit 1; }
+          ssh-keygen -lf hostkeys | awk '{print $2}'
+          opts=(-o ConnectTimeout=20 -o UserKnownHostsFile="$PWD/hostkeys" -o StrictHostKeyChecking=yes -o PubkeyAuthentication=no -o NumberOfPasswordPrompts=1)
+          function remote() { sshpass -e ssh "${opts[@]}" "root@$TARGET" "$@"; }
+          remote 'bash -s' <<'REMOTE'
+          set -eu
+          id -u
+          uname -m
+          df -h / |tail -1 |awk '{print "disk free",$4}'
+          free -m |awk '/Mem:/{print "available MiB",$7}'
+          for cmd in docker docker-compose certbot nginx mysql redis-server; do command -v "$cmd" || true; done
+          if command -v docker >/dev/null; then
+           docker compose version || true
+           docker image ls --format "{{.Repository}}:{{.Tag}}" |grep -E '(^|/)(mysql|redis):' || true
+          fi
+          for path in /opt/orihub /etc/nginx/sites-enabled /etc/nginx/conf.d /etc/letsencrypt/live/orihub.alag.cn /etc/nginx/sites-enabled/orihub /etc/nginx/conf.d/orihub.conf; do
+           if test -e "$path"; then echo "exists $path"; fi
+          done
+          nginx -t
+          grep -E 'include .*sites-enabled|include .*conf.d' /etc/nginx/nginx.conf || true
+          nginx -T 2>/dev/null |grep -E 'server_name .*orihub[.]alag[.]cn' || true
+          ss -lntH | awk '$4 ~ /:(18765|23376|26376)$/ {print "occupied",$4}'
+          REMOTE
+          ) >task.log 2>&1
