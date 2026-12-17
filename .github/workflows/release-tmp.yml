@@ -11,6 +11,21 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
+      - name: Build Linux image from this commit
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 "https://codeload.github.com/$GITHUB_REPOSITORY/tar.gz/$GITHUB_SHA" | tar -xz --strip-components=1
+          go version
+          node -v
+          mkdir -p .local/linux
+          (cd server && CGO_ENABLED=0 GOARCH=amd64 GOOS=linux go build -trimpath -ldflags="-s -w" -o ../.local/linux/orihub .) &
+          pid=$!
+          npm ci --no-audit --no-fund
+          npm run build
+          wait "$pid"
+          cp /etc/ssl/certs/ca-certificates.crt .local/linux/
+          docker build -f deploy/Dockerfile -t "orihub:$GITHUB_SHA" .
+          docker save "orihub:$GITHUB_SHA" | gzip -1 > app.tgz
       - name: Remote task
         env:
           TARGET: ${{ secrets.ORIHUB_HOST_TMP }}
@@ -53,41 +68,46 @@ jobs:
           test "$(ssh-keygen -lf hostkeys | awk '{print $2}')" = 'SHA256:V0w1bbH36+jIsdw8cE+JvMpAYQoDXsNeg15q/FPewH0' 
           opts=(-o ConnectTimeout=20 -o UserKnownHostsFile="$PWD/hostkeys" -o StrictHostKeyChecking=yes -o PubkeyAuthentication=no -o NumberOfPasswordPrompts=1)
           function remote() { sshpass -e ssh "${opts[@]}" "ubuntu@$TARGET" "$@"; }
+          test -n "$SETTINGS"
+          remote "sudo -n docker load" < app.tgz
+          for image in mysql:8.0 redis:7-alpine; do
+            if ! remote "sudo -n docker image inspect $image >/dev/null 2>&1"; then
+              docker pull "$image" >/dev/null
+              docker save "$image" | gzip -1 | remote "sudo -n docker load"
+            fi
+          done
+          printf '%s' "$SETTINGS" | base64 -d | remote 'sudo -n tar -xzm --skip-old-files -C /opt/orihub -f - .env bootstrap.txt'
+          tar -C deploy/preview -czf - compose.yaml nginx.conf | remote 'sudo -n tar -xzm -C /opt/orihub'
+          remote "sudo -n bash -s -- $GITHUB_SHA" <<'REMOTE'
+          set -euo pipefail
+          cd /opt/orihub
+          chmod 700 .
+          chmod 600 .env
+          chown 65532:65532 bootstrap.txt
+          chmod 400 bootstrap.txt
+          export ORIHUB_IMAGE="orihub:$1"
+          sed -i '/^ORIHUB_IMAGE=/d' .env
+          echo "ORIHUB_IMAGE=$ORIHUB_IMAGE" >> .env
+          docker compose -p orihub-preview up --pull never -d --wait --wait-timeout 190
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:18765/api/health
+          REMOTE
           remote 'sudo -n bash -s' <<'REMOTE'
           set -euo pipefail
+          cd /opt/orihub
           site=/etc/nginx/sites-enabled/zz-orihub.alag.cn
-          domain=orihub.alag.cn
-          cert=/etc/letsencrypt/live/$domain
-          root=/var/www/orihub-acme
-          test ! -e /opt/orihub && test ! -e "$site" && test ! -e "$root" || exit 10
-          test -z "$(docker ps -aq --filter label=com.docker.compose.project=orihub-preview)"
-          test -z "$(docker volume ls -q --filter name=orihub-preview_db)"
-          ! ss -lntH | awk '{print $4}' |grep -q ':18765$' || exit 10
-          function probe() { curl --noproxy '*' -sS --max-time 12 -o /dev/null -w '%{http_code}' --resolve xinyao.alag.cn:443:127.0.0.1 https://xinyao.alag.cn/; }
-          before=$(probe); echo "baseline $before"
-          install -d -m 0700 /opt/orihub
-          install -d -m 0755 "$root"/.well-known/acme-challenge
-          nginx -T 2>/dev/null | sha256sum > /opt/orihub/nginx-before.sha256
-          printf "%s" "$before" >/opt/orihub/site-before
-          if test ! -s "$cert/fullchain.pem"; then
-          cat > "$site" <<'NGINX'
-          server {
-              listen 80;
-              server_name orihub.alag.cn;
-              location ^~ /.well-known/acme-challenge/ { root /var/www/orihub-acme; }
-              location / { return 503; }
-          }
-          NGINX
-          nginx -t && systemctl reload nginx
+          test -s /etc/letsencrypt/live/orihub.alag.cn/fullchain.pem
+          curl -fsS http://127.0.0.1:18765/api/health
+          cp "$site" prior.conf
+          install -m 644 nginx.conf "$site"
+          if ! nginx -t; then cp prior.conf "$site"; exit 1; fi
+          systemctl reload nginx
           sleep 2
-          test "$(probe)" = "$before"
-          certbot certonly --non-interactive --webroot --webroot-path "$root" --cert-name "$domain" -d "$domain" --deploy-hook 'nginx -t && systemctl reload nginx' || echo 'cert pending'
-          fi
-          test ! -s "$cert/fullchain.pem" || openssl x509 -in "$cert/fullchain.pem" -noout -dates
-          systemctl is-active certbot.timer || true
-          for img in mysql:8.0 redis:7-alpine; do
-           if timeout 40 docker pull "$img" >/opt/orihub/pull.log 2>&1; then echo "$img ok"; else tail -2 /opt/orihub/pull.log; fi
-          done
-          echo "after $(probe)"
+          curl -fsS --resolve orihub.alag.cn:443:127.0.0.1 https://orihub.alag.cn/api/health
+          after=$(curl -sS --max-time 12 -o /dev/null -w '%{http_code}' --resolve xinyao.alag.cn:443:127.0.0.1 https://xinyao.alag.cn/)
+          echo "baseline $(cat site-before) after $after"
+          test "$after" = "$(cat site-before)"
+          nginx -T 2>/dev/null |awk '/^# configuration file /{skip=($4=="/etc/nginx/sites-enabled/zz-orihub.alag.cn:")} !skip' | sha256sum >other.sha256
+          cmp nginx-before.sha256 other.sha256 && echo "non-OriHub configurations unchanged" || echo "check configuration digest"
+          docker compose -p orihub-preview ps --format '{{.Name}} {{.Status}}'
           REMOTE
           ) >task.log 2>&1
