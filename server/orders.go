@@ -16,6 +16,8 @@ type engine struct {
 	r  *Region
 }
 type Input struct {
+	Address                                                                                                                                                SavedAddress
+	AddressID                                                                                                                                              string
 	Nodes                                                                                                                                                  []Node
 	ID, RegionID, Kind, External, Destination, Tail, Code, Size, Point, Note, Run, Token, Robot, Cabinet, Fault, Name, Handler, Action, Password, Username string
 	Owner                                                                                                                                                  uint
@@ -132,6 +134,18 @@ func (e engine) tryAllocate(o *Order) bool {
 }
 func (e engine) create(x Input, u *SysUser) *Order {
 	r := e.r
+	if u != nil {
+		a := SavedAddress{RegionID: r.ID}
+		if x.AddressID != "" {
+			a = ownAddress(e.tx, u, x.AddressID)
+			need(a.RegionID == r.ID, "地址所属区域已改变，请重新选择")
+			nodeID := addressNode(a, rows[Node](e.tx, "region_id=?", r.ID))
+			need(x.Destination == "" || nodeID == x.Destination, "地址已变更，请重新确认房间")
+			x.Destination = nodeID
+		}
+		need(inService(serviceRegions(e.tx), a), outside)
+		need(x.Destination != "", "该房间暂未开通配送，请更换地址")
+	}
 	need(r.Enabled, "区域暂停服务")
 	n := e.node(x.Destination)
 	need(n.Kind == "room" && n.Safe && !n.Blocked, "地址不可服务")

@@ -98,14 +98,23 @@ try {
   await p.locator('.canvas svg').first().waitFor()
   for (const role of ['app', 'courier']) {
     const m = await login(role)
-    await m.getByText('我的', { exact: true }).last().click()
+    if (role === 'app')
+      await m.getByRole('button', { name: '选择常用地址' }).click()
+    else await m.getByText('我的', { exact: true }).last().click()
     await m
-      .getByText(role === 'app' ? '地图选区' : '查看配送区域', { exact: true })
+      .getByText(role === 'app' ? '地图选址' : '查看配送区域', { exact: true })
       .click()
     await m.locator('.ori-geo-label').first().waitFor()
     await m.waitForTimeout(2300)
     await m.screenshot({ path: '.local/geo-' + role + '.png' })
     if (role === 'app') {
+      await m.locator('.ori-search input').fill('北京市天安门')
+      await m.locator('.ori-search input').press('Enter')
+      await m.locator('.ori-search section button').first().click()
+      await m
+        .getByText('机器人暂未部署该区域，敬请期待', { exact: true })
+        .waitFor()
+      await m.getByRole('button', { name: '还原' }).click()
       await m.locator('.ori-geo-label').first().click()
       await m.locator('.ori-geo').waitFor({ state: 'hidden' })
     }

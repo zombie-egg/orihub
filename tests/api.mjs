@@ -183,6 +183,72 @@ assert.deepEqual(
   ).MapPath,
   boundary,
 )
+const studentAuth = (action, data, status = 200) =>
+  call('student', 'auth/' + action, data, status)
+const addressSnapshot = async () =>
+  (await call('student', 'customer/snapshot')).Addresses
+const original = (await addressSnapshot())[0]
+assert.equal(original.Destination, 'R1-A1')
+const userAddress = { RegionID: 'R1', Building: 'B栋', Floor: '2', Room: '201' }
+const checkPin = (Pin) => studentAuth('locate', { Address: { Pin } })
+assert.equal(await checkPin(firstPoint), '')
+await studentAuth(
+  'address',
+  { Address: { ...userAddress, RegionID: created.ID } },
+  409,
+)
+await studentAuth(
+  'address',
+  { Address: { ...userAddress, Pin: firstPoint } },
+  409,
+)
+await A('region-map', { Region: { MapPath: boundary, MapRevision: 0 } })
+assert.equal(await checkPin(firstPoint), 'R1')
+assert.equal(await checkPin([[110.021, 18.494]]), 'R1')
+assert.equal(await checkPin([[116, 39]]), '')
+const newID = await studentAuth('address', {
+  Address: { ...userAddress, Pin: firstPoint },
+})
+assert.equal((await addressSnapshot())[0].Destination, 'R1-B1')
+await call('student2', 'auth/address-select', { ID: newID }, 403)
+await call('student2', 'auth/address-delete', { ID: newID }, 403)
+await call(
+  'student2',
+  'auth/address',
+  { Address: { ...userAddress, ID: newID } },
+  403,
+)
+await call('courier', 'auth/address', { Address: userAddress }, 403)
+await call('terminal', 'auth/nickname', { Name: 'test' }, 403)
+await studentAuth('nickname', { Name: '  ' }, 409)
+await studentAuth('nickname', { Name: 'A'.repeat(25) }, 409)
+await A('region-map', { Region: { MapPath: [], MapRevision: 1 } })
+assert.equal((await addressSnapshot())[0].Available, false)
+await studentAuth('address-select', { ID: newID }, 409)
+await customer(
+  'orders',
+  { Kind: 'waste', Count: 1, Size: '其他垃圾', AddressID: newID },
+  409,
+)
+await studentAuth('address', {
+  Address: { ...userAddress, Room: '自填房间', ID: newID },
+})
+await customer(
+  'orders',
+  {
+    Kind: 'waste',
+    Count: 1,
+    Size: '其他垃圾',
+    AddressID: newID,
+    Destination: 'R1-A1',
+  },
+  409,
+)
+await studentAuth('address-delete', { ID: newID })
+assert.equal((await addressSnapshot())[0].ID, original.ID)
+console.log(
+  'PASS address migration, coverage, access isolation, routing checks, name validation and fallback',
+)
 assert.equal((await updateMap([], 2)).MapRevision, 3)
 console.log(
   'PASS map authorization, validation, revisions, persistence and clearing',

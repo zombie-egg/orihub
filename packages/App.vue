@@ -6,6 +6,7 @@ import useRouteCache from './routeCache'
 import { useUserStore } from './store'
 import TabBar from './TabBar.vue'
 import Login from './Login.vue'
+import AddressBook from './AddressBook.vue'
 import Brand from './Brand.vue'
 import { role } from './request'
 const props = defineProps<{ tabs: any[] }>()
@@ -22,10 +23,26 @@ const keepAliveRouteNames = computed(
     <Login v-if="!s.data" />
     <template v-else>
       <div v-if="show" class="mobile-head bar">
-        <Brand /><button class="flex" @click="router.push('/profile')">
-          <van-icon name="location-o" size="17" />{{
-            s.current?.Name || '选择区域'
-          }}<van-icon v-if="role === 'app'" name="arrow" size="12" />
+        <Brand />
+        <button
+          v-if="role === 'app'"
+          aria-label="选择常用地址"
+          class="flex address-trigger"
+          @click="s.addressesOpen = true"
+        >
+          <van-icon name="location-o" size="17" />
+          <span v-if="s.selectedAddress" class="addr-short"
+            ><span>{{
+              s.area(s.selectedAddress.RegionID)?.Name || '区域已关闭'
+            }}</span>
+            · {{ s.selectedAddress.Building }}
+            {{ s.selectedAddress.Room }}</span
+          >
+          <span v-else>选择常用地址</span>
+          <van-icon name="arrow-down" size="12" />
+        </button>
+        <button v-else class="flex" @click="router.push('/profile')">
+          <van-icon name="location-o" size="17" />{{ s.current?.Name }}
         </button>
       </div>
       <van-nav-bar
@@ -51,6 +68,7 @@ const keepAliveRouteNames = computed(
         <i :class="['dot', s.live ? 'green' : 'orange']" />
         {{ s.live ? '实时更新' : '轮询同步' }} {{ s.time }} · 模拟环境
       </div>
+      <AddressBook v-if="role === 'app' && s.addressesOpen" />
       <TabBar v-if="show" :tabs="tabs" />
     </template>
   </van-config-provider>

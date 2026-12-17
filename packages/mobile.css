@@ -248,3 +248,19 @@ p {
 .van-popup select {
   font-size: 14px;
 }
+.mobile-head .address-trigger {
+  min-width: 0;
+  gap: 5px;
+  margin-left: 12px;
+  max-width: 58%;
+  font-size: 13px;
+  font-weight: 600;
+}
+.address-trigger .van-icon {
+  flex: none;
+}
+.address-trigger .addr-short {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

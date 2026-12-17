@@ -1,37 +1,32 @@
 <script setup lang="ts">
 import GeoMap from './GeoMap.vue'
 import Avatar from './Avatar.vue'
-import { ref, computed } from 'vue'
-import { useUserStore, address } from './store'
+import { ref } from 'vue'
+import { useUserStore } from './store'
 import { role, post } from './request'
 import { showConfirmDialog, showFailToast, showSuccessToast } from 'vant'
 const s = useUserStore(),
-  region = ref(s.region),
-  dest = ref(s.userInfo.Address),
+  nameOpen = ref(false),
+  name = ref(''),
   password = ref(''),
   mapOpen = ref(false),
   popup = ref(false)
-function selectRegion(id: string) {
-  if (role !== 'app') return
-  if (region.value !== id) {
-    region.value = id
-    dest.value = nodes.value[0]?.ID
-  }
-  mapOpen.value = false
+function rename() {
+  name.value = s.userInfo.NickName
+  nameOpen.value = true
 }
-const nodes = computed(() =>
-  s.data.Nodes.filter((n) => n.RegionID === region.value && n.Kind === 'room'),
-)
-async function save() {
+async function saveName(action: string) {
+  if (action !== 'confirm') return true
+  if (!name.value.trim()) {
+    showFailToast('请填写姓名')
+    return false
+  }
   const ok = await s.run(
-    () =>
-      post('auth/address', { RegionID: region.value, Destination: dest.value }),
+    () => post('auth/nickname', { Name: name.value.trim() }),
     showFailToast,
   )
-  if (ok) {
-    s.region = region.value
-    showSuccessToast('地址已保存')
-  }
+  if (ok) showSuccessToast('姓名已更新')
+  return !!ok
 }
 async function change() {
   if (
@@ -51,8 +46,13 @@ async function logout() {
   <div class="block card">
     <div class="flex" style="gap: 16px">
       <Avatar />
-      <div>
-        <h2>{{ s.userInfo.NickName }}</h2>
+      <div class="grow">
+        <button class="flex" aria-label="编辑姓名" @click="rename">
+          <h2 style="overflow-wrap: anywhere; text-align: left">
+            {{ s.userInfo.NickName }}
+          </h2>
+          <van-icon name="edit" color="#205fff" size="17" />
+        </button>
         <p>
           {{ s.userInfo.Username }} ·
           {{ role === 'app' ? '客户' : '认证快递员' }} · {{ s.current?.Name }}
@@ -60,10 +60,20 @@ async function logout() {
       </div>
     </div>
   </div>
-  <van-cell-group v-if="s.data.Regions.some((r) => r.MapPath?.length)" inset>
+  <van-cell-group inset>
+    <van-cell icon="user-o" title="修改姓名" is-link @click="rename" />
     <van-cell
+      v-if="role === 'app'"
       icon="location-o"
-      :title="role === 'app' ? '地图选区' : '查看配送区域'"
+      title="常用地址"
+      :value="s.data.Addresses.length + ' 个地址'"
+      is-link
+      @click="s.addressesOpen = true"
+    />
+    <van-cell
+      v-else-if="s.current?.MapPath?.length"
+      icon="location-o"
+      title="查看配送区域"
       is-link
       @click="mapOpen = true"
     />
@@ -75,40 +85,29 @@ async function logout() {
     position="bottom"
     teleport="body"
   >
-    <div style="padding: 20px 48px 20px 18px; font-weight: 600">
-      {{ role === 'app' ? '点击已标注的区域选择常用地址' : s.current?.Name }}
-    </div>
+    <div style="padding: 20px; font-weight: 600">{{ s.current?.Name }}</div>
     <GeoMap
       v-if="mapOpen"
       style="height: 60vh"
       :regions="s.data.Regions"
-      :selected="region"
-      @select="selectRegion"
+      :selected="s.region"
     />
   </van-popup>
-  <template v-if="role === 'app'">
-    <h3 class="section">常用地址</h3>
-    <van-cell-group inset>
-      <van-cell title="区域"
-        ><select
-          v-model="region"
-          aria-label="区域"
-          @change="dest = nodes[0]?.ID"
-        >
-          <option v-for="r in s.data.Regions" :key="r.ID" :value="r.ID">
-            {{ r.Name }}
-          </option>
-        </select></van-cell
-      >
-      <van-cell title="楼栋与房间"
-        ><select v-model="dest" aria-label="楼栋与房间">
-          <option v-for="n in nodes" :key="n.ID" :value="n.ID">
-            {{ address(n) }}
-          </option>
-        </select></van-cell
-      > </van-cell-group
-    ><van-button type="primary" block @click="save">保存地址</van-button>
-  </template>
+  <van-dialog
+    v-model:show="nameOpen"
+    title="修改姓名"
+    show-cancel-button
+    confirm-button-text="保存"
+    :before-close="saveName"
+  >
+    <van-field
+      v-model="name"
+      label="姓名"
+      maxlength="24"
+      placeholder="请输入姓名"
+      show-word-limit
+    />
+  </van-dialog>
   <div class="actions">
     <van-button block @click="popup = true">修改密码</van-button
     ><van-button block plain type="danger" @click="logout">退出登录</van-button>

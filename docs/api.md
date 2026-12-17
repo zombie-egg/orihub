@@ -31,3 +31,12 @@ curl -N "$api/realtime/stream" -H "x-token: $token"
 - 登录后的后台、客户与快递员可调用 `GET /api/auth/map-config`。返回 `Enabled`。启用时另含前端 JS Key，并设置仅用于同源高德代理的 HttpOnly 会话 Cookie。服务端只代理地图初始化与地点搜索。
 - 运营后台调用 `POST /api/admin/region-map`。请求示例为 `{"RegionID":"R1","Region":{"MapRevision":0,"MapPath":[[110.04,18.51]]}}`，坐标仅作示例，使用 GCJ-02 经度、纬度。请求使用当前快照中的版本。空数组清空，单点定位，3–120 点组成简单多边形，无需重复首点。普通区域修改保留原标注。
 - 成功返回新区域对象，版本加一。跨区域越权返回 403，非法图形或版本过期返回 409。快照按原授权范围返回标注。
+
+## 个人信息与常用地址
+
+通过 `POST /api/auth/nickname` 提交 `Name` 修改本人的显示姓名。客户快照中 `ServiceRegions` 是已开放且有启用机器人的区域 ID，`Addresses` 是当前账号的地址簿，`Selected` 表示正在使用，`Available` 表示区域覆盖，`Destination` 是与房间匹配的可用节点。
+
+- `POST /api/auth/locate` 提交 `{"Address":{"Pin":[[110.04,18.51]]}}`，返回覆盖该点的区域 ID，无覆盖时返回空字符串。
+- `POST /api/auth/address` 提交 `{"Address":{"RegionID":"R1","Building":"A栋","Floor":"3","Room":"301","Place":"","Pin":[]}}`，编辑时附带 `Address.ID`。地图定位可带一个高德坐标点，手动选择区域时使用空数组。保存后自动选中。兼容之前按节点提交的请求。
+- `POST /api/auth/address-select` 与 `POST /api/auth/address-delete` 提交本人地址的 `ID`。删除当前地址后自动选择剩余可用地址。
+- 下单传入 `AddressID`。后端校验地址所有权、区域与坐标、启用机器人及楼栋房间节点。未匹配的房间只保存地址，不派单。已提交的订单保留原地址。

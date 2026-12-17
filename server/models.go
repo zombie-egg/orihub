@@ -170,7 +170,7 @@ func write(fn func(*gorm.DB)) {
 	}))
 }
 func migrate() {
-	check(db.AutoMigrate(&Avatar{}, &Lock{}, &SysUser{}, &Region{}, &Node{}, &Robot{}, &Cabinet{}, &Route{}, &Schedule{}, &Order{}, &Task{}, &Event{}, &Incident{}, &Commission{}, &Command{}, &Receipt{}, &Audit{}))
+	check(db.AutoMigrate(&SavedAddress{}, &Avatar{}, &Lock{}, &SysUser{}, &Region{}, &Node{}, &Robot{}, &Cabinet{}, &Route{}, &Schedule{}, &Order{}, &Task{}, &Event{}, &Incident{}, &Commission{}, &Command{}, &Receipt{}, &Audit{}))
 	check(db.FirstOrCreate(&Lock{1}).Error)
 }
 func defaults(key, name string) *Region {
@@ -244,6 +244,10 @@ func seed() {
 				add(tx, &Cabinet{ID: fmt.Sprintf("%s-%d0%d", strings.ToUpper(k[:1]), i+1, j+1), RegionID: key, Kind: k, Node: h, Home: h, Capacity: 8, Clean: true})
 			}
 			t := time.Now().In(tz)
+			// Keep isolated test runs away from the fixed shift reservation window.
+			if testMode {
+				t = t.Add(24 * time.Hour)
+			}
 			for j, h := range []int{8, 21} {
 				start := time.Date(t.Year(), t.Month(), t.Day(), h, 0, 0, 0, tz)
 				if start.Before(t) {

@@ -114,7 +114,13 @@ func modify(c *gin.Context, tx *gorm.DB, u *SysUser, x Input) any {
 			save(tx, u)
 			return nil
 		}
-		permit(a == "address" && u.AuthorityId == 3)
+		if a == "nickname" {
+			permit(u.AuthorityId >= 1 && u.AuthorityId <= 4)
+			u.NickName = field(x.Name, 24, true)
+			save(tx, u)
+			return true
+		}
+		return addressAction(tx, u, a, x)
 	}
 	var o *Order
 	if key != "" {
@@ -162,12 +168,6 @@ func modify(c *gin.Context, tx *gorm.DB, u *SysUser, x Input) any {
 		return out
 	}
 	switch area {
-	case "auth":
-		need(r.Enabled && e.node(x.Destination).Kind == "room", "请选择开放区域的房间")
-		u.RegionID = r.ID
-		u.Address = x.Destination
-		save(tx, u)
-		return u
 	case "customer":
 		permit(a == "orders")
 		out := e.create(x, u)
@@ -251,7 +251,7 @@ func endpoint(c *gin.Context) {
 				}
 			}
 			out = modify(c, tx, user, x)
-			if key != "" && c.Param("action") != "ticket" && c.Param("action") != "collect" {
+			if key != "" && c.Param("action") != "locate" && c.Param("action") != "ticket" && c.Param("action") != "collect" {
 				b, err := json.Marshal(out)
 				check(err)
 				add(tx, &Receipt{key, string(b), fingerprint})
@@ -402,6 +402,7 @@ func main() {
 	connect()
 	migrate()
 	seed()
+	importAddresses()
 	if len(os.Args) > 1 && os.Args[1] == "migrate" {
 		return
 	}

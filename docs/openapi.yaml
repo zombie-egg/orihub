@@ -227,7 +227,7 @@
     },
     "/auth/address": {
       "post": {
-        "summary": "常用地址",
+        "summary": "保存并使用当前客户的地址，编辑时传入 Address.ID",
         "tags": [
           "身份与账号"
         ],
@@ -269,17 +269,255 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "RegionID": {
-                    "type": "string"
-                  },
-                  "Destination": {
+                  "Address": {
+                    "type": "object"
+                  }
+                }
+              },
+              "example": {
+                "Address": {
+                  "RegionID": "R1",
+                  "Building": "A栋",
+                  "Floor": "3",
+                  "Room": "301",
+                  "Place": "",
+                  "Pin": []
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/locate": {
+      "post": {
+        "summary": "检查高德选点是否处于机器人服务区域",
+        "tags": [
+          "身份与账号"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Address": {
+                    "type": "object"
+                  }
+                }
+              },
+              "example": {
+                "Address": {
+                  "Pin": [
+                    [
+                      110.04,
+                      18.51
+                    ]
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/address-select": {
+      "post": {
+        "summary": "选择本人常用地址",
+        "tags": [
+          "身份与账号"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ID": {
                     "type": "string"
                   }
                 }
               },
               "example": {
-                "RegionID": "R1",
-                "Destination": "R1-A1"
+                "ID": "AD…"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/address-delete": {
+      "post": {
+        "summary": "删除本人常用地址",
+        "tags": [
+          "身份与账号"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ID": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "ID": "AD…"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/nickname": {
+      "post": {
+        "summary": "修改本人显示姓名，最多 24 个字符",
+        "tags": [
+          "身份与账号"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "同一次业务请求重试时复用。取件授权始终校验有效性。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功。JSON 返回 code、msg、data"
+          },
+          "400": {
+            "description": "请求格式错误"
+          },
+          "401": {
+            "description": "请登录"
+          },
+          "403": {
+            "description": "权限不足"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "409": {
+            "description": "业务冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Name": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "Name": "林同学"
               }
             }
           }
@@ -2217,7 +2455,7 @@
                 "RegionID": "R1",
                 "Schedule": {
                   "Name": "临时班次",
-                  "Start": 1797496510,
+                  "Start": 1797518749,
                   "Capacity": 6,
                   "Reserve": 600,
                   "Robot": "OR-104",

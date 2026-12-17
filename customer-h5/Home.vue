@@ -27,6 +27,11 @@ const schedules = computed(() =>
 </script>
 <template>
   <template v-if="s.current">
+    <van-notice-bar
+      v-if="s.selectedAddress && !s.selectedAddress.Available"
+      text="机器人暂未部署该区域，敬请期待"
+      @click="s.addressesOpen = true"
+    />
     <button
       class="hero"
       @click="$router.push(order ? '/orders/' + order.ID : '/orders')"
@@ -44,7 +49,12 @@ const schedules = computed(() =>
         {{ order?.Address || '查看全部订单' }}<br />{{
           order?.Node
             ? address(order.Node)
-            : '常用地址 · ' + address(s.node(s.userInfo.Address))
+            : s.selectedAddress
+              ? '常用地址 · ' +
+                s.selectedAddress.Building +
+                ' ' +
+                s.selectedAddress.Room
+              : '请先选择常用地址'
         }}
       </p>
       <Robot />

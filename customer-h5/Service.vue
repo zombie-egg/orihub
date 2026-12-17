@@ -1,31 +1,48 @@
 <script setup lang="ts">
-import { reactive, ref, computed } from 'vue'
+import { reactive, ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { showConfirmDialog, showFailToast } from 'vant'
 import { post } from '../packages/request'
-import { address, clock, money, useUserStore } from '../packages/store'
+import { clock, money, useUserStore } from '../packages/store'
 const s = useUserStore(),
   route = useRoute(),
   router = useRouter()
 const parcel = route.path === '/parcel',
-  r = s.current
-const nodes = s.data.Nodes.filter((n) => n.RegionID === s.region)
+  r = computed(() => s.current)
+const nodes = computed(() =>
+  s.data.Nodes.filter((n) => n.RegionID === s.region),
+)
 const f = reactive({
   Kind: parcel ? 'parcel' : 'waste',
-  Destination:
-    nodes.find((n) => n.ID === s.userInfo.Address)?.ID ||
-    nodes.find((n) => n.Kind === 'room')?.ID ||
-    '',
-  Point: nodes.find((n) => n.Kind === 'parcel')?.ID || '',
+  Point: nodes.value.find((n) => n.Kind === 'parcel')?.ID || '',
   Size: parcel ? '小' : '其他垃圾',
   Code: '',
   Count: 1,
   Note: '',
   Run: String(route.query.run || ''),
-  RegionID: s.region,
 })
 const consent = ref(false),
   mode = ref(f.Run ? '预约班次' : '即时呼叫')
+watch(
+  () => s.region,
+  () => {
+    f.Point = nodes.value.find((n) => n.Kind === 'parcel')?.ID || ''
+    f.Run = ''
+  },
+)
+const dest = computed(() => s.selectedAddress)
+const label = computed(() =>
+  dest.value
+    ? [
+        s.area(dest.value.RegionID)?.Name,
+        dest.value.Building,
+        dest.value.Floor && dest.value.Floor + '层',
+        dest.value.Room,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : '请选择常用地址',
+)
 const runs = computed(() =>
   s.data.Schedules.filter(
     (v) =>
@@ -36,6 +53,15 @@ const runs = computed(() =>
   ),
 )
 async function submit() {
+  const selected = dest.value
+  if (!selected) {
+    s.addressesOpen = true
+    return
+  }
+  if (!selected.Available)
+    return showFailToast('机器人暂未部署该区域，敬请期待')
+  if (!selected.Destination)
+    return showFailToast('该房间暂未开通配送，请更换地址')
   if (parcel && !consent.value) return showFailToast('请先同意取件授权')
   if (
     !parcel &&
@@ -46,10 +72,13 @@ async function submit() {
   const res = await s.run(async () => {
     await showConfirmDialog({
       title: '确认提交服务订单？',
-      message: address(s.node(f.Destination)) + ' · ' + f.Count + ' 件',
+      message: label.value + ' · ' + f.Count + ' 件',
     })
     return post('customer/orders', {
       ...f,
+      RegionID: selected.RegionID,
+      AddressID: selected.ID,
+      Destination: selected.Destination,
       Run: mode.value === '即时呼叫' ? '' : f.Run,
     })
   }, showFailToast)
@@ -59,18 +88,23 @@ async function submit() {
 <template>
   <van-form v-if="r" @submit="submit">
     <van-cell-group inset>
-      <van-cell title="服务区域" :value="r.Name" />
-      <van-cell title="送达地址"
-        ><select v-model="f.Destination" aria-label="送达地址">
-          <option
-            v-for="n in nodes.filter((n) => n.Kind === 'room')"
-            :key="n.ID"
-            :value="n.ID"
-          >
-            {{ address(n) }}
-          </option>
-        </select></van-cell
-      >
+      <van-cell
+        is-link
+        icon="location-o"
+        :title="label"
+        :label="
+          !dest
+            ? '添加或选择地址'
+            : !dest.Available
+              ? '机器人暂未部署该区域，敬请期待'
+              : !dest.Destination
+                ? '该房间暂未开通配送，请更换地址'
+                : parcel
+                  ? '送达地址'
+                  : '收运地址'
+        "
+        @click="s.addressesOpen = true"
+      />
     </van-cell-group>
     <van-cell-group inset>
       <template v-if="parcel">

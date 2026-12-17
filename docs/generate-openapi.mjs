@@ -91,7 +91,22 @@ route('auth/login', '本地账号登录，复制 data.Token 到 Authorize', {
 })
 route('auth/logout', '退出当前会话', {})
 route('auth/password', '更新密码，注销已有会话', { Password: '' })
-route('auth/address', '常用地址', { ...region, Destination: 'R1-A1' })
+route('auth/address', '保存并使用当前客户的地址，编辑时传入 Address.ID', {
+  Address: {
+    ...region,
+    Building: 'A栋',
+    Floor: '3',
+    Room: '301',
+    Place: '',
+    Pin: [],
+  },
+})
+route('auth/locate', '检查高德选点是否处于机器人服务区域', {
+  Address: { Pin: [[110.04, 18.51]] },
+})
+route('auth/address-select', '选择本人常用地址', { ID: 'AD…' })
+route('auth/address-delete', '删除本人常用地址', { ID: 'AD…' })
+route('auth/nickname', '修改本人显示姓名，最多 24 个字符', { Name: '林同学' })
 route('auth/map-config', '已登录用户的地图开关、浏览器 Key 与代理会话')
 route(
   'admin/region-map',

@@ -175,6 +175,7 @@ const fields = computed(() => {
         ],
       ],
     ],
+    nickname: [['Name', '姓名']],
     password: [['Password', '新密码']],
   }
   return list[a]
@@ -197,6 +198,7 @@ const titles: any = {
   staff: '人员与区域授权',
   incident: '异常处理',
   fault: '设备模拟 · ' + old.ID,
+  nickname: '修改姓名',
   password: '修改密码',
 }
 async function submit() {
@@ -228,9 +230,13 @@ async function submit() {
       Handler: f.Handler,
       Action: f.Action,
     }
-  if (a === 'food' || a === 'password') x = body
+  if (['food', 'password', 'nickname'].includes(a)) x = body
   const result = await apply(
-    a === 'fault' ? 'simulation/fault' : a === 'password' ? 'auth/password' : a,
+    a === 'fault'
+      ? 'simulation/fault'
+      : ['password', 'nickname'].includes(a)
+        ? 'auth/' + a
+        : a,
     x,
     isEdit && ['robot', 'cabinet'].includes(a) && f.RegionID !== old.RegionID
       ? '确认已在目标站点完成模拟交接和区域调拨？'
@@ -255,7 +261,9 @@ async function submit() {
     @close="ui.form = ''"
   >
     <el-form label-width="134px" @submit.prevent="submit">
-      <el-form-item v-if="!['region', 'password'].includes(a)" label="运营区域"
+      <el-form-item
+        v-if="!['region', 'password', 'nickname'].includes(a)"
+        label="运营区域"
         ><el-select
           v-model="f.RegionID"
           :disabled="

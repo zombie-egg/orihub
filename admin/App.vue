@@ -9,6 +9,7 @@ import {
   LogOut,
   Radio,
   KeyRound,
+  UserPen,
   Plus,
 } from 'lucide-vue-next'
 import Avatar from '../packages/Avatar.vue'
@@ -97,7 +98,11 @@ const alerts = computed(
               </button>
               <template #dropdown
                 ><el-dropdown-menu
-                  ><el-dropdown-item @click="edit('password')"
+                  ><el-dropdown-item
+                    @click="edit('nickname', { Name: s.userInfo.NickName })"
+                    ><UserPen :size="15" />修改姓名</el-dropdown-item
+                  >
+                  <el-dropdown-item @click="edit('password')"
                     ><KeyRound :size="15" /> 修改密码</el-dropdown-item
                   ><el-dropdown-item @click="s.logout"
                     ><LogOut :size="15" /> 退出登录</el-dropdown-item

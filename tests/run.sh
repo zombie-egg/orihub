@@ -35,5 +35,6 @@ if [ "${1:-}" != "api" ]; then
  tests/isolated.sh
  start
  node tests/browser.mjs
+ node tests/addresses.mjs
  stop
 fi

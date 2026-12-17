@@ -16,8 +16,12 @@ const props = defineProps<{
   selected?: string
   draft?: Point[]
   polygon?: boolean
+  picker?: boolean
 }>()
-const emit = defineEmits<{ select: [id: string]; pick: [point: Point] }>()
+const emit = defineEmits<{
+  select: [id: string]
+  pick: [point: Point, place?: string]
+}>()
 const host = ref<HTMLDivElement>(),
   ready = ref(false),
   error = ref('')
@@ -27,7 +31,9 @@ const query = ref(''),
 const editing = computed(() => props.draft !== undefined)
 const shapes = computed(() =>
   props.regions.filter(
-    (r) => r.MapPath?.length && !(editing.value && r.ID === props.selected),
+    (r) =>
+      r.MapPath?.length &&
+      !(editing.value && !props.picker && r.ID === props.selected),
   ),
 )
 const home = [110.04, 18.51]
@@ -67,6 +73,7 @@ function end(e: PointerEvent) {
   if (!down || down.pointerId !== e.pointerId || !map || !host.value) return
   down = undefined
   if ((e.target as Element)?.closest('a')) return
+  if (props.picker && (e.target as Element)?.closest('.ori-geo-label')) return
   dismiss()
   const rect = host.value.getBoundingClientRect()
   const point = map.containerToLngLat(
@@ -106,7 +113,7 @@ function draw() {
     const label = document.createElement('div')
     label.className = 'ori-geo-label'
     label.textContent = r.Name
-    if (!editing.value)
+    if (!editing.value || props.picker)
       label.addEventListener('click', () => emit('select', r.ID))
     label.style.backgroundColor = color
     add(
@@ -165,7 +172,7 @@ function locate(poi: any) {
   query.value = poi.name
   const point = [poi.location.getLng(), poi.location.getLat()]
   map.setZoomAndCenter(17, point, true)
-  if (editing.value && !props.polygon) emit('pick', point)
+  if (editing.value && !props.polygon) emit('pick', point, poi.name)
 }
 function search() {
   dismiss()

@@ -46,6 +46,10 @@ export const useUserStore = defineStore('user', () => {
     live = ref(false),
     error = ref(''),
     busy = ref(false)
+  const addressesOpen = ref(false)
+  const selectedAddress = computed(() =>
+    data.value?.Addresses?.find((a) => a.Selected),
+  )
   const userInfo = computed(() => data.value?.User)
   const current = computed(
     () =>
@@ -62,6 +66,7 @@ export const useUserStore = defineStore('user', () => {
     data.value = d
     time.value = clock(Date.now() / 1000)
     error.value = ''
+    if (role === 'app') region.value = d.User.RegionID
     if (!region.value && (role !== 'admin' || d.User.AuthorityId !== 1))
       region.value =
         d.Regions.find((r) => r.ID === d.User.RegionID)?.ID ||
@@ -153,6 +158,8 @@ export const useUserStore = defineStore('user', () => {
     error,
     busy,
     userInfo,
+    addressesOpen,
+    selectedAddress,
     all,
     node,
     area,
