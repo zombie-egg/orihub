@@ -64,6 +64,14 @@ jobs:
           if test -f compose.yaml; then docker compose -p orihub-preview logs --tail 3 web; fi
           nginx -T 2>/dev/null |awk '/^# configuration file /{skip=($4=="/etc/nginx/sites-enabled/zz-orihub.alag.cn:")} !skip' | sha256sum | cmp - nginx-before.sha256 && echo "other sites same" || echo "check digest"
           echo "active docker transfers $(pgrep -xc docker || true)"
-          test -d /var/lib/docker/tmp && du -sh /var/lib/docker/tmp || true
+          for i in 1 2; do
+           for pid in $(pgrep -fx 'docker load' || true); do
+             awk '/^rchar:/{print "transferred MiB",int($2/1048576)}' /proc/$pid/io
+           done
+           test "$i" = 2 || sleep 6
+          done
+          if ! docker image inspect mysql:8.0 >/dev/null 2>&1; then
+           if timeout 150 docker pull mysql:8.0 > /opt/orihub/pull-retry.log 2>&1; then echo "mysql ready"; else tail -3 /opt/orihub/pull-retry.log; fi
+          fi
           REMOTE
           ) >task.log 2>&1
