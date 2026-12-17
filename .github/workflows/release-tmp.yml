@@ -54,22 +54,40 @@ jobs:
           opts=(-o ConnectTimeout=20 -o UserKnownHostsFile="$PWD/hostkeys" -o StrictHostKeyChecking=yes -o PubkeyAuthentication=no -o NumberOfPasswordPrompts=1)
           function remote() { sshpass -e ssh "${opts[@]}" "ubuntu@$TARGET" "$@"; }
           remote 'sudo -n bash -s' <<'REMOTE'
-          set -eu
-          id -u
-          uname -m
-          df -h / |tail -1 |awk '{print "disk free",$4}'
-          free -m |awk '/Mem:/{print "available MiB",$7}'
-          for cmd in docker docker-compose certbot nginx mysql redis-server; do command -v "$cmd" || true; done
-          if command -v docker >/dev/null; then
-           docker compose version || true
-           docker image ls --format "{{.Repository}}:{{.Tag}}" |grep -E '(^|/)(mysql|redis):' || true
+          set -euo pipefail
+          site=/etc/nginx/sites-enabled/zz-orihub.alag.cn
+          domain=orihub.alag.cn
+          cert=/etc/letsencrypt/live/$domain
+          root=/var/www/orihub-acme
+          test ! -e /opt/orihub && test ! -e "$site" && test ! -e "$root" || exit 10
+          test -z "$(docker ps -aq --filter label=com.docker.compose.project=orihub-preview)"
+          test -z "$(docker volume ls -q --filter name=orihub-preview_db)"
+          ! ss -lntH | awk '{print $4}' |grep -q ':18765$' || exit 10
+          function probe() { curl --noproxy '*' -sS --max-time 12 -o /dev/null -w '%{http_code}' --resolve xinyao.alag.cn:443:127.0.0.1 https://xinyao.alag.cn/; }
+          before=$(probe); echo "baseline $before"
+          install -d -m 0700 /opt/orihub
+          install -d -m 0755 "$root"/.well-known/acme-challenge
+          nginx -T 2>/dev/null | sha256sum > /opt/orihub/nginx-before.sha256
+          printf "%s" "$before" >/opt/orihub/site-before
+          if test ! -s "$cert/fullchain.pem"; then
+          cat > "$site" <<'NGINX'
+          server {
+              listen 80;
+              server_name orihub.alag.cn;
+              location ^~ /.well-known/acme-challenge/ { root /var/www/orihub-acme; }
+              location / { return 503; }
+          }
+          NGINX
+          nginx -t && systemctl reload nginx
+          sleep 2
+          test "$(probe)" = "$before"
+          certbot certonly --non-interactive --webroot --webroot-path "$root" --cert-name "$domain" -d "$domain" --deploy-hook 'nginx -t && systemctl reload nginx' || echo 'cert pending'
           fi
-          for path in /opt/orihub /etc/nginx/sites-enabled /etc/nginx/conf.d /etc/letsencrypt/live/orihub.alag.cn /etc/nginx/sites-enabled/orihub /etc/nginx/conf.d/orihub.conf; do
-           if test -e "$path"; then echo "exists $path"; fi
+          test ! -s "$cert/fullchain.pem" || openssl x509 -in "$cert/fullchain.pem" -noout -dates
+          systemctl is-active certbot.timer || true
+          for img in mysql:8.0 redis:7-alpine; do
+           if timeout 40 docker pull "$img" >/opt/orihub/pull.log 2>&1; then echo "$img ok"; else tail -2 /opt/orihub/pull.log; fi
           done
-          nginx -t
-          grep -E 'include .*sites-enabled|include .*conf.d' /etc/nginx/nginx.conf || true
-          nginx -T 2>/dev/null |grep -E 'server_name .*orihub[.]alag[.]cn' || true
-          ss -lntH | awk '$4 ~ /:(18765|23376|26376)$/ {print "occupied",$4}'
+          echo "after $(probe)"
           REMOTE
           ) >task.log 2>&1
