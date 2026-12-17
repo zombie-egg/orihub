@@ -50,10 +50,10 @@ jobs:
             sudo apt-get -qq install -y sshpass >/dev/null
           fi
           ssh-keyscan -T 15 -t ed25519 "$TARGET" > hostkeys 2> /dev/null || { echo "SSH handshake failed"; exit 1; }
-          ssh-keygen -lf hostkeys | awk '{print $2}'
+          test "$(ssh-keygen -lf hostkeys | awk '{print $2}')" = 'SHA256:V0w1bbH36+jIsdw8cE+JvMpAYQoDXsNeg15q/FPewH0' 
           opts=(-o ConnectTimeout=20 -o UserKnownHostsFile="$PWD/hostkeys" -o StrictHostKeyChecking=yes -o PubkeyAuthentication=no -o NumberOfPasswordPrompts=1)
-          function remote() { sshpass -e ssh "${opts[@]}" "root@$TARGET" "$@"; }
-          remote 'bash -s' <<'REMOTE'
+          function remote() { sshpass -e ssh "${opts[@]}" "ubuntu@$TARGET" "$@"; }
+          remote 'sudo -n bash -s' <<'REMOTE'
           set -eu
           id -u
           uname -m
