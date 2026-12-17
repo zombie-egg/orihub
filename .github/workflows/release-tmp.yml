@@ -53,25 +53,42 @@ jobs:
           test "$(ssh-keygen -lf hostkeys | awk '{print $2}')" = 'SHA256:V0w1bbH36+jIsdw8cE+JvMpAYQoDXsNeg15q/FPewH0' 
           opts=(-o ConnectTimeout=20 -o UserKnownHostsFile="$PWD/hostkeys" -o StrictHostKeyChecking=yes -o PubkeyAuthentication=no -o NumberOfPasswordPrompts=1)
           function remote() { sshpass -e ssh "${opts[@]}" "ubuntu@$TARGET" "$@"; }
-          remote 'sudo -n bash -s' <<'REMOTE'
-          set -eu
+          printf '%s' "$SETTINGS" | base64 -d | remote 'sudo -n tar -xzm --skip-old-files -C /opt/orihub -f - .env bootstrap.txt'
+          mkdir -p deploy/preview
+          for f in compose.yaml nginx.conf; do
+           curl --fail --silent --show-error --retry 3 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/deploy/preview/$f" -o "deploy/preview/$f"
+          done
+          tar -C deploy/preview -czf - compose.yaml nginx.conf | remote 'sudo -n tar -xzm -C /opt/orihub'
+          remote "sudo -n bash -s -- 77145d2bebc1ae33f32434b92573a74584b9cf12" <<'REMOTE'
+          set -euo pipefail
           cd /opt/orihub
-          for img in mysql:8.0 redis:7-alpine; do
-           if docker image inspect "$img" >/dev/null 2>&1; then echo "$img ready"; fi
-          done
-          docker image ls orihub --format '{{.Tag}}'
-          docker ps -a --filter label=com.docker.compose.project=orihub-preview --format '{{.Names}} {{.Status}}'
-          if test -f compose.yaml; then docker compose -p orihub-preview logs --tail 3 web; fi
-          nginx -T 2>/dev/null |awk '/^# configuration file /{skip=($4=="/etc/nginx/sites-enabled/zz-orihub.alag.cn:")} !skip' | sha256sum | cmp - nginx-before.sha256 && echo "other sites same" || echo "check digest"
-          echo "active docker transfers $(pgrep -xc docker || true)"
-          for i in 1 2; do
-           for pid in $(pgrep -fx 'docker load' || true); do
-             awk '/^rchar:/{print "transferred MiB",int($2/1048576)}' /proc/$pid/io
-           done
-           test "$i" = 2 || sleep 6
-          done
-          if ! docker image inspect mysql:8.0 >/dev/null 2>&1; then
-           if timeout 150 docker pull mysql:8.0 > /opt/orihub/pull-retry.log 2>&1; then echo "mysql ready"; else tail -3 /opt/orihub/pull-retry.log; fi
-          fi
+          chmod 700 .
+          chmod 600 .env
+          chown 65532:65532 bootstrap.txt
+          chmod 400 bootstrap.txt
+          export ORIHUB_IMAGE="orihub:$1"
+          sed -i '/^ORIHUB_IMAGE=/d' .env
+          echo "ORIHUB_IMAGE=$ORIHUB_IMAGE" >> .env
+          docker compose -p orihub-preview up --pull never -d --wait --wait-timeout 190
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:18765/api/health
+          REMOTE
+          remote 'sudo -n bash -s' <<'REMOTE'
+          set -euo pipefail
+          cd /opt/orihub
+          site=/etc/nginx/sites-enabled/zz-orihub.alag.cn
+          test -s /etc/letsencrypt/live/orihub.alag.cn/fullchain.pem
+          curl -fsS http://127.0.0.1:18765/api/health
+          cp "$site" prior.conf
+          install -m 644 nginx.conf "$site"
+          if ! nginx -t; then cp prior.conf "$site"; exit 1; fi
+          systemctl reload nginx
+          sleep 2
+          curl -fsS --resolve orihub.alag.cn:443:127.0.0.1 https://orihub.alag.cn/api/health
+          after=$(curl -sS --max-time 12 -o /dev/null -w '%{http_code}' --resolve xinyao.alag.cn:443:127.0.0.1 https://xinyao.alag.cn/)
+          echo "baseline $(cat site-before) after $after"
+          test "$after" = "$(cat site-before)"
+          nginx -T 2>/dev/null |awk '/^# configuration file /{skip=($4=="/etc/nginx/sites-enabled/zz-orihub.alag.cn:")} !skip' | sha256sum >other.sha256
+          cmp nginx-before.sha256 other.sha256 && echo "non-OriHub configurations unchanged" || echo "check configuration digest"
+          docker compose -p orihub-preview ps --format '{{.Name}} {{.Status}}'
           REMOTE
           ) >task.log 2>&1
