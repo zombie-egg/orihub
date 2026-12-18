@@ -8,6 +8,26 @@
 
 线上预览使用隔离数据库和逐账号随机口令，登录信息由管理员单独分配。仅供模拟业务测试。详见[独立站点部署说明](deploy/preview/README.md)。
 
+## iPhone 与移动网页
+
+[原生工程](ios/Orihub.xcodeproj) · [测试记录和页面截图](docs/mobile/README.md) · [接口说明](docs/api.md)
+
+用户和快递员共用一套原生 SwiftUI App。请从对应环境取得测试账号，使用账号和密码登录。服务端角色决定导航和权限。客户从首页右上角选择服务地址。快递员从接单页领取任务。模拟环境只使用虚构取件信息。
+
+### Xcode 启动与签名
+
+1. 在项目根目录执行 `open ios/Orihub.xcodeproj`，选共享 Scheme **Orihub**。工程使用 SwiftUI、MapKit、PhotosUI、Security 和 URLSession，无需安装第三方 iOS 依赖。用带 iOS 26 或更高版本 SDK 的 Xcode 编译。部署目标为 iOS 17，系统玻璃 API 受可用性检查保护。
+2. 选择蓝色工程图标，进入 **TARGETS → Orihub → Signing & Capabilities**。保持 **Automatically manage signing** 勾选。使用自己的 Development Team。开发机可在未纳入版本控制的 `ios/Config/Local.xcconfig` 里写入 `DEVELOPMENT_TEAM = 自己的团队标识`，让应用和两个测试目标使用同一团队。当前 App 标识是 `cn.alag.orihub.campus`。换团队时如有冲突，分别为应用和两个测试目标选择该团队可注册的唯一标识。
+3. 连接、解锁并信任电脑，在 iPhone「设置 → 隐私与安全性 → 开发者模式」开启开发者模式。Xcode 顶部选择真实设备，按 ⌘R。若系统提示尚未信任开发者，在「设置 → 通用 → VPN 与设备管理」确认对应开发者。若弹出无线数据授权，请允许所用网络。个人开发签名过期后需要用同一团队重新安装。
+4. 调试完可从手机主屏幕独立启动。没有上传 App Store 或 TestFlight。退出登录会清理 Keychain 会话并尝试吊销服务端令牌。
+
+### 连接同一套 API
+
+- 默认访问 [Orihub 预览 API](https://orihub.alag.cn/api/health)。它与线上三端共享预览库。模拟机器人、模拟外卖和模拟记账均沿用服务端配置。
+- 在 Mac 执行 `./orihub start` 后，模拟器可在 **Product → Scheme → Edit Scheme → Run → Arguments → Environment Variables** 设置 `ORIHUB_SIM_API` 为 `http://127.0.0.1:8765/api/`。该覆盖只对 Debug 模拟器的本机回环地址生效。不要提交个人 Scheme 环境或口令。
+- 真机的回环地址指向手机。要访问 Mac，请为本机后端提供设备可达且证书受信任的 HTTPS 反向代理，在 `ios/Config/Local.xcconfig` 写入 `ORIHUB_API = https:/$()/dev.example.com/api/`，替换域名后重建。测试、生产也可分别用构建配置覆盖 `ORIHUB_API`。保留路径结尾的斜杠。xcconfig 中的 `$()` 用于避免连续斜杠被当作注释。工程没有全局关闭 ATS。不同 API 地址使用不同的 Keychain 条目。
+- 单元测试与不写业务数据的界面测试可用 ⌘U。需账号、创建订单或改变地址的专项测试默认跳过，运行方法见[测试记录](docs/mobile/README.md)。在真实业务环境禁止运行预览专项测试。
+
 ## 本地快速启动
 
 在项目根目录运行下列命令。首次构建要能访问 npm 和 Go 模块源，Docker 需已启动。脚本首次生成本机随机凭据，构建三端、编译 Go、创建数据库表、填充空库并启动三个容器。

@@ -47,3 +47,9 @@ curl -N "$api/realtime/stream" -H "x-token: $token"
 - `POST /api/auth/address-select` 与 `POST /api/auth/address-delete` 提交本人地址的 `ID`。删除当前地址后自动选择剩余可用地址。
 - 下单传入 `AddressID`。后端校验地址所有权、区域与坐标、启用机器人及楼栋安全点。楼层可选，房间号必填，整栋开通后无需登记房间。已提交的订单保留原地址。
 - 模拟外卖在订单中传入 `"Address":{"Building":"A栋","Floor":"9","Room":"908"}`。已有房间节点仍支持通过 `Destination` 指定。
+
+## iOS 客户端
+
+原生客户端复用同一登录和角色权限体系。登录时省略 Kind，读取 User.AuthorityId，仅角色 3 和 4 进入应用。恢复会话时使用 Keychain 中的角色作为快照路径提示，以服务端验证的快照用户为准。SSE 路径为 `GET /api/realtime/stream`，带 `x-token`，消费 `snapshot` 事件。断线后尝试拉取角色快照，再重新订阅。
+
+客户创建订单时可带 `X-Orihub-Client: ios`，后台来源显示为“客户 iOS”。无此请求头时沿用“客户 H5”。该标识仅用于展示，不能授权、选择用户或变更调度。订单重复提交使用同一 `Idempotency-Key`。取件先申请安全停靠点，实际停靠后获取短时票据并提交 collect，由服务端授权模拟柜门并清理旧任务。

@@ -1,0 +1,6 @@
+CODE_SIGN_STYLE = Automatic
+IPHONEOS_DEPLOYMENT_TARGET = 17.0
+SWIFT_VERSION = 5.0
+TARGETED_DEVICE_FAMILY = 1
+ORIHUB_API = https:/$()/orihub.alag.cn/api/
+#include? "Local.xcconfig"

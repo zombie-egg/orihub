@@ -1,0 +1,705 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 46;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0742C68F2193BF3F36B7C9AB /* Session.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B1C25EF713C7F1CC7849915 /* Session.swift */; };
+		0D99B0B40DB3296EF04B5CF3 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E8E402338F3850FF2D7AAAD /* APIClient.swift */; };
+		14AB548A9343D702127A89A8 /* Tracking.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9FA3FA4683E777029B412D1 /* Tracking.swift */; };
+		1CBCC37FD89AD8BCB60BF180 /* Entities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BAF98F21A3E8386AE3FE561 /* Entities.swift */; };
+		22278A419CDA16B1BB468931 /* OrihubApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71368B9DC88EAAE3583E2D9C /* OrihubApp.swift */; };
+		388AF4A55A5F995C6F2D0DAD /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A40D1CE67FA1EF06E4DD277D /* Assets.xcassets */; };
+		3F6E0130B17CF0BA21A6D518 /* Checkout.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7FF21B2CCD31B8DAA070E0A /* Checkout.swift */; };
+		50BF517E1E7B821E72B72D8C /* FlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BBE6A510BF86552B02F581E /* FlowTests.swift */; };
+		6ED7CE5188BF477FDAB9C59C /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D7420268BDF93ADFD12218FB /* Foundation.framework */; };
+		83B855C32ACC05F9931291AF /* DomainTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B131AEA27A0C48746E08625 /* DomainTests.swift */; };
+		994A488712639666793479DA /* Lists.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CA58D72ED8B4D558B15A758 /* Lists.swift */; };
+		9AF98A54CAD2432DADE6D23C /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85FF6FBBCF4A121136007816 /* Keychain.swift */; };
+		B3AA55C05536033D31C29E00 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D7420268BDF93ADFD12218FB /* Foundation.framework */; };
+		BD53C1E6DBB76A2443DF0F68 /* Home.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E96CFE7EED322824BD55536 /* Home.swift */; };
+		C6F259B73CCDE777242F827F /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5649171ECBD4AE350AEC175E /* Theme.swift */; };
+		D8510963A2AB5AFFA55F3FD3 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D7420268BDF93ADFD12218FB /* Foundation.framework */; };
+		E451E5A2B7CDB2C50BB8B8A6 /* Addresses.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D8DFA6EA6DADAF3908C594C /* Addresses.swift */; };
+		F24C5D46200A149D0D64AB1B /* Profile.swift in Sources */ = {isa = PBXBuildFile; fileRef = C807134948296A9D27DA68FA /* Profile.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		97CC52FF6A5553A69369CAC3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E20C68E7CD4BE03333E34931 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 218B79DAF660583ED260BB42;
+			remoteInfo = Orihub;
+		};
+		F5C58AA621F3CB5124866C6D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E20C68E7CD4BE03333E34931 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 218B79DAF660583ED260BB42;
+			remoteInfo = Orihub;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		2BBE6A510BF86552B02F581E /* FlowTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FlowTests.swift; sourceTree = "<group>"; };
+		3B1C25EF713C7F1CC7849915 /* Session.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Session.swift; sourceTree = "<group>"; };
+		4B131AEA27A0C48746E08625 /* DomainTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DomainTests.swift; sourceTree = "<group>"; };
+		5649171ECBD4AE350AEC175E /* Theme.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		6BAF98F21A3E8386AE3FE561 /* Entities.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Entities.swift; sourceTree = "<group>"; };
+		6E96CFE7EED322824BD55536 /* Home.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Home.swift; sourceTree = "<group>"; };
+		71368B9DC88EAAE3583E2D9C /* OrihubApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OrihubApp.swift; sourceTree = "<group>"; };
+		7950CC967FA28BB05362C29E /* Orihub.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Orihub.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7C2BA49B5F74CB0CE358EA7F /* Settings.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = Settings.xcconfig; sourceTree = "<group>"; };
+		7CA58D72ED8B4D558B15A758 /* Lists.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Lists.swift; sourceTree = "<group>"; };
+		7E8E402338F3850FF2D7AAAD /* APIClient.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
+		84B1A6C39EB58916EC5EEC14 /* OrihubTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OrihubTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		85FF6FBBCF4A121136007816 /* Keychain.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
+		8D8DFA6EA6DADAF3908C594C /* Addresses.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Addresses.swift; sourceTree = "<group>"; };
+		A40D1CE67FA1EF06E4DD277D /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		C7FF21B2CCD31B8DAA070E0A /* Checkout.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Checkout.swift; sourceTree = "<group>"; };
+		C807134948296A9D27DA68FA /* Profile.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Profile.swift; sourceTree = "<group>"; };
+		D7420268BDF93ADFD12218FB /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		D9FA3FA4683E777029B412D1 /* Tracking.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Tracking.swift; sourceTree = "<group>"; };
+		F71AB7C9D1FE99C717F6CB27 /* OrihubUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OrihubUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		38EED0F468381F6DBCD67E4B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D8510963A2AB5AFFA55F3FD3 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B4DF332258AE4DF003B7FCBC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B3AA55C05536033D31C29E00 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EFC010806F563A1C26D826D3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6ED7CE5188BF477FDAB9C59C /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		08E19CECD083B9854EF492E4 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				85FF6FBBCF4A121136007816 /* Keychain.swift */,
+				3B1C25EF713C7F1CC7849915 /* Session.swift */,
+			);
+			name = Core;
+			path = Core;
+			sourceTree = "<group>";
+		};
+		11C8A2525BC314096F6DFD05 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				6BAF98F21A3E8386AE3FE561 /* Entities.swift */,
+			);
+			name = Models;
+			path = Models;
+			sourceTree = "<group>";
+		};
+		4241E6A3F62E959FFFBA9914 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				7E8E402338F3850FF2D7AAAD /* APIClient.swift */,
+			);
+			name = Services;
+			path = Services;
+			sourceTree = "<group>";
+		};
+		53847E12F92D788BC7346053 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				D7420268BDF93ADFD12218FB /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		5FB5B6B5E18FA3B7F1E5ADAC /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				7C2BA49B5F74CB0CE358EA7F /* Settings.xcconfig */,
+			);
+			name = Config;
+			path = Config;
+			sourceTree = "<group>";
+		};
+		62229FEBF8214C5C8167D38F = {
+			isa = PBXGroup;
+			children = (
+				B12BF088063B83BA3F4F525B /* Products */,
+				E05EB06A733A0ADCB706A9FD /* Frameworks */,
+				5FB5B6B5E18FA3B7F1E5ADAC /* Config */,
+				6CC18396FF6F912EBEEA26FF /* Orihub */,
+				BA5516B886E735B168D62EB2 /* OrihubTests */,
+				8D12658F13BE83A614019761 /* OrihubUITests */,
+			);
+			sourceTree = "<group>";
+		};
+		6A20A862D79F896965C8ACC3 /* DesignSystem */ = {
+			isa = PBXGroup;
+			children = (
+				5649171ECBD4AE350AEC175E /* Theme.swift */,
+			);
+			name = DesignSystem;
+			path = DesignSystem;
+			sourceTree = "<group>";
+		};
+		6CC18396FF6F912EBEEA26FF /* Orihub */ = {
+			isa = PBXGroup;
+			children = (
+				D3B7A5D9CDFF2D5C615B6048 /* App */,
+				08E19CECD083B9854EF492E4 /* Core */,
+				6A20A862D79F896965C8ACC3 /* DesignSystem */,
+				A9FE26F4B1385707C183E160 /* Features */,
+				11C8A2525BC314096F6DFD05 /* Models */,
+				4241E6A3F62E959FFFBA9914 /* Services */,
+				A40D1CE67FA1EF06E4DD277D /* Assets.xcassets */,
+			);
+			name = Orihub;
+			path = Orihub;
+			sourceTree = "<group>";
+		};
+		8D12658F13BE83A614019761 /* OrihubUITests */ = {
+			isa = PBXGroup;
+			children = (
+				2BBE6A510BF86552B02F581E /* FlowTests.swift */,
+			);
+			name = OrihubUITests;
+			path = OrihubUITests;
+			sourceTree = "<group>";
+		};
+		A9FE26F4B1385707C183E160 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				8D8DFA6EA6DADAF3908C594C /* Addresses.swift */,
+				C7FF21B2CCD31B8DAA070E0A /* Checkout.swift */,
+				6E96CFE7EED322824BD55536 /* Home.swift */,
+				7CA58D72ED8B4D558B15A758 /* Lists.swift */,
+				C807134948296A9D27DA68FA /* Profile.swift */,
+				D9FA3FA4683E777029B412D1 /* Tracking.swift */,
+			);
+			name = Features;
+			path = Features;
+			sourceTree = "<group>";
+		};
+		B12BF088063B83BA3F4F525B /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				7950CC967FA28BB05362C29E /* Orihub.app */,
+				84B1A6C39EB58916EC5EEC14 /* OrihubTests.xctest */,
+				F71AB7C9D1FE99C717F6CB27 /* OrihubUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		BA5516B886E735B168D62EB2 /* OrihubTests */ = {
+			isa = PBXGroup;
+			children = (
+				4B131AEA27A0C48746E08625 /* DomainTests.swift */,
+			);
+			name = OrihubTests;
+			path = OrihubTests;
+			sourceTree = "<group>";
+		};
+		D3B7A5D9CDFF2D5C615B6048 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				71368B9DC88EAAE3583E2D9C /* OrihubApp.swift */,
+			);
+			name = App;
+			path = App;
+			sourceTree = "<group>";
+		};
+		E05EB06A733A0ADCB706A9FD /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				53847E12F92D788BC7346053 /* iOS */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		218B79DAF660583ED260BB42 /* Orihub */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1A84AA786736A5EBDEDFE9E4 /* Build configuration list for PBXNativeTarget "Orihub" */;
+			buildPhases = (
+				F92686B397F9A07AB5737B20 /* Sources */,
+				B4DF332258AE4DF003B7FCBC /* Frameworks */,
+				1E8980B53754E4DD1B9B1769 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Orihub;
+			productName = Orihub;
+			productReference = 7950CC967FA28BB05362C29E /* Orihub.app */;
+			productType = "com.apple.product-type.application";
+		};
+		99B929E132514A3C33322439 /* OrihubUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 40B30707F2832E8F7468ABDC /* Build configuration list for PBXNativeTarget "OrihubUITests" */;
+			buildPhases = (
+				E2AA7E8ABDDAE6E6234F2F01 /* Sources */,
+				38EED0F468381F6DBCD67E4B /* Frameworks */,
+				4B3BAADE1545C5D92921FE0A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				757BCC493A168903B9D96653 /* PBXTargetDependency */,
+			);
+			name = OrihubUITests;
+			productName = OrihubUITests;
+			productReference = F71AB7C9D1FE99C717F6CB27 /* OrihubUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		F8174EFBB8786BBF8915CC90 /* OrihubTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 066F443450154C6194E21908 /* Build configuration list for PBXNativeTarget "OrihubTests" */;
+			buildPhases = (
+				3E33A615AA6F2A2DFBFE27EB /* Sources */,
+				EFC010806F563A1C26D826D3 /* Frameworks */,
+				3027AC9EB8A0A63E9D323426 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				2B576DCC56934004A68FCD0A /* PBXTargetDependency */,
+			);
+			name = OrihubTests;
+			productName = OrihubTests;
+			productReference = 84B1A6C39EB58916EC5EEC14 /* OrihubTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		E20C68E7CD4BE03333E34931 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					218B79DAF660583ED260BB42 = {
+						ProvisioningStyle = Automatic;
+					};
+					99B929E132514A3C33322439 = {
+						ProvisioningStyle = Automatic;
+					};
+					F8174EFBB8786BBF8915CC90 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = C4008D753BC9C1846941250D /* Build configuration list for PBXProject "Orihub" */;
+			compatibilityVersion = "Xcode 3.2";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 62229FEBF8214C5C8167D38F;
+			minimizedProjectReferenceProxies = 0;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = B12BF088063B83BA3F4F525B /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				218B79DAF660583ED260BB42 /* Orihub */,
+				F8174EFBB8786BBF8915CC90 /* OrihubTests */,
+				99B929E132514A3C33322439 /* OrihubUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		1E8980B53754E4DD1B9B1769 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				388AF4A55A5F995C6F2D0DAD /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3027AC9EB8A0A63E9D323426 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4B3BAADE1545C5D92921FE0A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		3E33A615AA6F2A2DFBFE27EB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				83B855C32ACC05F9931291AF /* DomainTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E2AA7E8ABDDAE6E6234F2F01 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				50BF517E1E7B821E72B72D8C /* FlowTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F92686B397F9A07AB5737B20 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				22278A419CDA16B1BB468931 /* OrihubApp.swift in Sources */,
+				9AF98A54CAD2432DADE6D23C /* Keychain.swift in Sources */,
+				0742C68F2193BF3F36B7C9AB /* Session.swift in Sources */,
+				C6F259B73CCDE777242F827F /* Theme.swift in Sources */,
+				E451E5A2B7CDB2C50BB8B8A6 /* Addresses.swift in Sources */,
+				3F6E0130B17CF0BA21A6D518 /* Checkout.swift in Sources */,
+				BD53C1E6DBB76A2443DF0F68 /* Home.swift in Sources */,
+				994A488712639666793479DA /* Lists.swift in Sources */,
+				F24C5D46200A149D0D64AB1B /* Profile.swift in Sources */,
+				14AB548A9343D702127A89A8 /* Tracking.swift in Sources */,
+				1CBCC37FD89AD8BCB60BF180 /* Entities.swift in Sources */,
+				0D99B0B40DB3296EF04B5CF3 /* APIClient.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		2B576DCC56934004A68FCD0A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = Orihub;
+			target = 218B79DAF660583ED260BB42 /* Orihub */;
+			targetProxy = 97CC52FF6A5553A69369CAC3 /* PBXContainerItemProxy */;
+		};
+		757BCC493A168903B9D96653 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = Orihub;
+			target = 218B79DAF660583ED260BB42 /* Orihub */;
+			targetProxy = F5C58AA621F3CB5124866C6D /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		017C1AC2720FB1B01626109C /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7C2BA49B5F74CB0CE358EA7F /* Settings.xcconfig */;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = cn.alag.orihub.campusUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Orihub;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		1985D10FE3C2E680B470BACC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		3AEEF79CDDDC772BB367F9BD /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7C2BA49B5F74CB0CE358EA7F /* Settings.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Orihub/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Orihub;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = cn.alag.orihub.campus;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		68370557C20F16C840891E18 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7C2BA49B5F74CB0CE358EA7F /* Settings.xcconfig */;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = cn.alag.orihub.campusUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Orihub;
+			};
+			name = Debug;
+		};
+		6AB58DD9CCF7F901B1629F86 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7C2BA49B5F74CB0CE358EA7F /* Settings.xcconfig */;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = cn.alag.orihub.campusTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Orihub.app/Orihub";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		ACF679816F3B96F463FAD517 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7C2BA49B5F74CB0CE358EA7F /* Settings.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Orihub/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Orihub;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = cn.alag.orihub.campus;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		B730DBA1CEA2BA74E2586B8A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		E2246FCFF1F6C8BC28AC9EF6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7C2BA49B5F74CB0CE358EA7F /* Settings.xcconfig */;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = cn.alag.orihub.campusTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Orihub.app/Orihub";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		066F443450154C6194E21908 /* Build configuration list for PBXNativeTarget "OrihubTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6AB58DD9CCF7F901B1629F86 /* Release */,
+				E2246FCFF1F6C8BC28AC9EF6 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1A84AA786736A5EBDEDFE9E4 /* Build configuration list for PBXNativeTarget "Orihub" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3AEEF79CDDDC772BB367F9BD /* Release */,
+				ACF679816F3B96F463FAD517 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		40B30707F2832E8F7468ABDC /* Build configuration list for PBXNativeTarget "OrihubUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				017C1AC2720FB1B01626109C /* Release */,
+				68370557C20F16C840891E18 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C4008D753BC9C1846941250D /* Build configuration list for PBXProject "Orihub" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B730DBA1CEA2BA74E2586B8A /* Debug */,
+				1985D10FE3C2E680B470BACC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = E20C68E7CD4BE03333E34931 /* Project object */;
+}
