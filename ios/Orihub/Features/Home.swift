@@ -13,6 +13,7 @@ struct Home: View {
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: Style.section) {
+        Text("首页").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
         if let region = data.current {
           if data.address?.Available == false {
             Label("机器人暂未部署该区域，敬请期待", systemImage: "info.circle").foregroundStyle(.orange)

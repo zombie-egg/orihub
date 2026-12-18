@@ -44,23 +44,28 @@ struct Workspace: View {
           .tag(2)
       } else {
         NavigationStack {
-          Home(data: data, tab: $tab).toolbar {
-            ToolbarItem(placement: .topBarLeading) { Brand().frame(width: 94, height: 28) }
-            ToolbarItem(placement: .topBarTrailing) {
-              Button {
-                addresses = true
-              } label: {
-                HStack(spacing: 4) {
-                  Image(systemName: "mappin.and.ellipse")
-                  Text(
-                    (data.current?.Name ?? "选择地址")
-                      + (data.address.map { " · " + $0.Building + " " + $0.Room } ?? "")
-                  ).font(.subheadline.weight(.medium)).lineLimit(1).truncationMode(.middle)
-                  Image(systemName: "chevron.down").font(.caption)
-                }
-              }.accessibilityIdentifier("addresses")
+          Home(data: data, tab: $tab)
+            .toolbar(.hidden, for: .navigationBar)
+            .safeAreaInset(edge: .top, spacing: 0) {
+              HStack(spacing: 12) {
+                Brand().frame(width: 100, height: 28)
+                Spacer(minLength: 0)
+                Button {
+                  addresses = true
+                } label: {
+                  HStack(spacing: 5) {
+                    Image(systemName: "mappin.and.ellipse").foregroundStyle(Color.accentColor)
+                    Text(
+                      (data.current?.Name ?? "选择地址")
+                        + (data.address.map { " · " + $0.Building + " " + $0.Room } ?? "")
+                    )
+                    .font(.subheadline.weight(.medium)).lineLimit(1).truncationMode(.middle)
+                    Image(systemName: "chevron.down").font(.caption)
+                  }.padding(.horizontal, 14).frame(minWidth: 44, minHeight: 44).contentShape(
+                    .capsule)
+                }.buttonStyle(.plain).addressGlass().accessibilityIdentifier("addresses")
+              }.padding(.horizontal, Style.gap).padding(.vertical, 4).background(Style.base)
             }
-          }
         }.tabItem { Label("首页", systemImage: "house") }.tag(0)
         NavigationStack { Orders(data: data) }.tabItem {
           Label("订单", systemImage: "list.bullet.rectangle")

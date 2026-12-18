@@ -43,6 +43,7 @@ final class FlowTests: XCTestCase {
       app.buttons["login"].tap()
     }
     XCTAssertTrue(app.buttons["addresses"].waitForExistence(timeout: 12))
+    XCTAssertGreaterThanOrEqual(app.buttons["addresses"].frame.height, 44)
     capture("customer", app)
     app.buttons["addresses"].tap()
     XCTAssertTrue(app.navigationBars["常用地址"].waitForExistence(timeout: 5))
@@ -293,9 +294,12 @@ extension FlowTests {
       app.launchEnvironment["ORIHUB_SIM_API"] = "http://127.0.0.1:8766/api/"
       app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
       app.launch()
-      if app.tabBars.firstMatch.waitForExistence(timeout: 3) { logout(app) }
-      capture("login", app)
-      try login(app, "student")
+      if !app.buttons["addresses"].waitForExistence(timeout: 5) {
+        if app.tabBars.firstMatch.exists { logout(app) }
+        capture("login", app)
+        try login(app, "student")
+      }
+      capture("home", app)
       let screen = app.frame
       print("Orihub simulator screen", Int(screen.width), Int(screen.height))
       let parcel = app.buttons["parcel"]
@@ -304,9 +308,8 @@ extension FlowTests {
         XCTAssertTrue(control.waitForExistence(timeout: 8))
         XCTAssertGreaterThanOrEqual(control.frame.minX, 0)
         XCTAssertLessThanOrEqual(control.frame.maxX, screen.width + 1)
-        XCTAssertGreaterThanOrEqual(control.frame.height, 43)
+        XCTAssertGreaterThanOrEqual(control.frame.height, 44, control.identifier)
       }
-      capture("home", app)
       tap(parcel)
       XCTAssertTrue(app.textFields["pickupCode"].waitForExistence(timeout: 8))
       capture("parcel", app)

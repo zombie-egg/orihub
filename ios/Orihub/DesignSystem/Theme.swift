@@ -6,6 +6,13 @@ enum Style {
   static let gap: CGFloat = 16, radius: CGFloat = 22, section: CGFloat = 24
 }
 extension View {
+  @ViewBuilder func addressGlass() -> some View {
+    if #available(iOS 26, *) {
+      glassEffect(.regular.interactive(), in: .capsule)
+    } else {
+      background(.regularMaterial, in: .capsule)
+    }
+  }
   func card() -> some View {
     padding(Style.gap).frame(maxWidth: .infinity, alignment: .leading).background(
       Style.surface, in: RoundedRectangle(cornerRadius: Style.radius))

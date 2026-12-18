@@ -27,6 +27,10 @@ export TEST_RUNNER_ORIHUB_COURIER="$TEST_RUNNER_ORIHUB_STUDENT"
 result=0
 for id in "$@"; do
   case "$id" in *[!A-Fa-f0-9-]*|'') exit 2;; esac
+  stop_after_test=false
+  if xcrun simctl list devices available | grep -Fq "($id) (Shutdown)"; then
+    stop_after_test=true
+  fi
   path="$PWD/.local/layout-$id-$(date +%s)"
   if xcodebuild -project ios/Orihub.xcodeproj -scheme Orihub -configuration Debug \
     -destination "platform=iOS Simulator,id=$id" -derivedDataPath "$PWD/.local/SimDerived" \
@@ -37,6 +41,9 @@ for id in "$@"; do
   else
     echo "FAIL $path.log"
     result=1
+  fi
+  if [ "$stop_after_test" = true ]; then
+    xcrun simctl shutdown "$id" >/dev/null 2>&1 || true
   fi
 done
 exit "$result"
