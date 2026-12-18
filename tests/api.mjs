@@ -3,13 +3,14 @@ import fs from 'node:fs'
 const url = 'http://127.0.0.1:8766/api/'
 const tokens = {}
 const password = process.env.DEMO_PASSWORD || 'Orihub2026!'
-async function call(name, path, x, status = 200, key) {
+async function call(name, path, x, status = 200, key, client) {
   const r = await fetch(url + path, {
     method: x ? 'POST' : 'GET',
     headers: {
       'Content-Type': 'application/json',
       'x-token': tokens[name] || '',
       ...(key ? { 'Idempotency-Key': key } : {}),
+      ...(client ? { 'X-Orihub-Client': client } : {}),
     },
     body: x ? JSON.stringify(x) : undefined,
   })
@@ -420,7 +421,15 @@ const parcel = {
   Code: 'sensitive-demo',
   Note: 'private-note',
 }
-const p = await customer('orders', parcel, 200, 'parcel-1')
+const p = await call(
+  'student',
+  'customer/orders',
+  { RegionID: 'R1', ...parcel },
+  200,
+  'parcel-1',
+  'ios',
+)
+assert.equal((await track(p.ID)).Source, '客户 iOS')
 assert.equal((await customer('orders', parcel, 200, 'parcel-1')).ID, p.ID)
 await customer('orders', { ...parcel, Count: 2 }, 409, 'parcel-1')
 const pool = JSON.stringify(await call('courier', 'courier/snapshot'))

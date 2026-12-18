@@ -171,6 +171,11 @@ func modify(c *gin.Context, tx *gorm.DB, u *SysUser, x Input) any {
 	case "customer":
 		permit(a == "orders")
 		out := e.create(x, u)
+		// Display-only attribution. Role, owner and capabilities come from the session.
+		if c.GetHeader("X-Orihub-Client") == "ios" {
+			out.Source = "客户 iOS"
+			save(tx, out)
+		}
 		e.queue()
 		return get[Order](tx, out.ID)
 	case "integrations", "admin":

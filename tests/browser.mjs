@@ -148,7 +148,7 @@ try {
   const id = await a.locator('.el-drawer .bar b').first().innerText()
   await step(30)
   const c = await login('app')
-  await c.getByText('我的订单', { exact: true }).click()
+  await c.getByText('订单', { exact: true }).click()
   await c.locator('.block').filter({ hasText: id }).click()
   await c.reload()
   await hit(c, '申请提前取餐')

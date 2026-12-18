@@ -43,6 +43,7 @@ async function logout() {
 }
 </script>
 <template>
+  <h1 class="screen-title">我的</h1>
   <div class="block card">
     <div class="flex" style="gap: 16px">
       <Avatar />
@@ -51,7 +52,7 @@ async function logout() {
           <h2 style="overflow-wrap: anywhere; text-align: left">
             {{ s.userInfo.NickName }}
           </h2>
-          <van-icon name="edit" color="#205fff" size="17" />
+          <van-icon name="edit" class="link" size="17" />
         </button>
         <p>
           {{ s.userInfo.Username }} ·

@@ -378,27 +378,27 @@ async function erase() {
 </template>
 <style scoped>
 .address-book {
-  background: #f5f7fb;
+  background: var(--page);
   display: flex;
   flex-direction: column;
   max-height: 92vh;
   max-height: min(94dvh, calc(100dvh - env(safe-area-inset-top)));
   min-height: min(62dvh, 560px);
-  color: #17243b;
+  color: var(--ink);
   padding-bottom: env(safe-area-inset-bottom);
 }
 .address-book header {
-  background: white;
+  background: var(--surface);
   padding: 6px var(--page-pad);
   flex: none;
   display: grid;
-  grid-template-columns: 36px 1fr 36px;
+  grid-template-columns: 44px 1fr 44px;
   text-align: center;
 }
 header button,
 .edit {
-  height: 36px;
-  color: #4d5c76;
+  height: 44px;
+  color: var(--dim);
 }
 .sheet-body {
   min-height: 0;
@@ -407,7 +407,7 @@ header button,
   overscroll-behavior: contain;
 }
 .search-row {
-  background: white;
+  background: var(--surface);
   padding: 0 16px 14px;
   gap: 13px;
 }
@@ -425,9 +425,9 @@ header button,
 .fields,
 .regions {
   margin: 0 var(--page-pad) var(--stack-gap);
-  background: white;
-  border: 1px solid #e7ecf4;
-  border-radius: 15px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   overflow: hidden;
 }
 .saved {
@@ -435,8 +435,8 @@ header button,
   align-items: center;
 }
 .is-selected {
-  border-color: #759fff;
-  background: #f1f6ff;
+  border-color: var(--blue);
+  background: var(--accent-fill);
 }
 .use {
   padding: var(--card-pad) 0 var(--card-pad) var(--page-pad);
@@ -445,12 +445,12 @@ header button,
 }
 .site {
   font-size: 13px;
-  color: #586984;
+  color: var(--dim);
 }
 .site em {
   font-size: 11px;
-  color: #155dfa;
-  background: #e0ebff;
+  color: var(--blue);
+  background: var(--accent-fill);
   padding: 3px 6px;
   font-style: normal;
   margin-left: 8px;
@@ -470,7 +470,7 @@ strong {
 }
 .edit {
   width: 48px;
-  border-left: 1px solid #e4eaf2;
+  border-left: 1px solid var(--line);
 }
 .fields {
   margin-top: 14px;
@@ -479,7 +479,7 @@ strong {
   width: 100%;
   padding: 16px;
   text-align: left;
-  border-bottom: 1px solid #eef1f7;
+  border-bottom: 1px solid var(--line);
 }
 .area strong {
   margin: 0;
@@ -495,29 +495,30 @@ strong {
 }
 .building-options > div:first-child {
   font-size: 13px;
-  color: #53637e;
+  color: var(--dim);
   margin-bottom: 10px;
 }
 .building-options button {
+  min-height: 44px;
   padding: 8px 12px;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 9px;
   font-size: 13px;
 }
 .building-options .chosen {
-  color: #205fff;
-  border-color: #94afff;
-  background: #edf3ff;
+  color: var(--blue);
+  border-color: var(--blue);
+  background: var(--accent-fill);
 }
 .foot {
   flex: none;
-  background: white;
+  background: var(--surface);
   padding: var(--stack-gap) var(--page-pad);
-  border-top: 1px solid #e8edf4;
+  border-top: 1px solid var(--line);
 }
 .warn {
-  color: #bc511b;
+  color: var(--alert);
 }
 .foot p {
   margin-bottom: 10px;
@@ -532,7 +533,7 @@ strong {
   text-align: left;
 }
 .regions button + button {
-  border-top: 1px solid #edf1f7;
+  border-top: 1px solid var(--line);
 }
 .pick-map {
   height: 44dvh;

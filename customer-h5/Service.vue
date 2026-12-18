@@ -49,7 +49,8 @@ const runs = computed(() =>
       v.RegionID === s.region &&
       v.Enabled &&
       v.Status === '开放预约' &&
-      v.Start > s.current.Now,
+      v.Start > s.current.Now &&
+      v.Used < v.Capacity,
   ),
 )
 async function submit() {
@@ -173,7 +174,7 @@ async function submit() {
     <p v-else class="sub">
       请提前打包。即时呼叫按运力排队，暂时无法派车时可取消并改约班次。
     </p>
-    <div class="bar block card">
+    <div class="block card">
       <div class="bar">
         <span>服务费 · 仅模拟</span
         ><b>{{ money(parcel ? r.ParcelPrice : r.WastePrice) }}</b>

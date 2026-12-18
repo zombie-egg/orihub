@@ -89,7 +89,7 @@ async function confirm(action: string) {
 
 <style scoped>
 .cancel-trigger {
-  color: #53637e;
+  color: var(--dim);
   min-height: 44px;
 }
 .cancel-body {
@@ -113,8 +113,8 @@ async function confirm(action: string) {
   font-size: 13px;
 }
 .reasons .van-radio[aria-checked='true'] {
-  background: #eff5ff;
-  border-color: #80a7ff;
+  background: var(--accent-fill);
+  border-color: var(--blue);
 }
 .reasons :deep(.van-radio__label) {
   margin-left: 5px;
@@ -122,7 +122,7 @@ async function confirm(action: string) {
 .cancel-body .van-field {
   margin-top: 10px;
   border-radius: 10px;
-  background: #f5f7fb;
+  background: var(--page);
   padding: 10px;
 }
 .warn {

@@ -10,9 +10,10 @@ const total = (k: string) =>
   )
 </script>
 <template>
-  <div class="hero">
+  <h1 class="screen-title">收益</h1>
+  <div class="hero card hero-body metrics">
     <small>可结算佣金</small>
-    <h1>{{ total('可结算') }}</h1>
+    <h2 class="amount">{{ total('可结算') }}</h2>
     <div class="bar">
       <small>待结算 {{ total('待结算') }}</small
       ><small>已结算 {{ total('已结算') }}</small>

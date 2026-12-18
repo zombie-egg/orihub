@@ -5,6 +5,7 @@ import {
   Recycle,
   CalendarClock,
   ChevronRight,
+  ArrowUpRight,
 } from 'lucide-vue-next'
 import {
   useUserStore,
@@ -13,8 +14,9 @@ import {
   address,
   deliveryPosition,
   finished,
+  tone,
 } from '../packages/store'
-import Robot from '../packages/Robot.vue'
+import Topology from '../packages/Topology.vue'
 const s = useUserStore()
 const active = computed(() =>
   s.all
@@ -23,52 +25,55 @@ const active = computed(() =>
 )
 const order = computed(() => active.value[0])
 const schedules = computed(() =>
-  s.data.Schedules.filter((v) => v.RegionID === s.region),
+  s.data.Schedules.filter(
+    (v) => v.RegionID === s.region && v.Enabled && v.Status !== '已完成',
+  ),
 )
 </script>
 <template>
   <template v-if="s.current">
+    <div class="bar page-title">
+      <h1>首页</h1>
+      <span v-if="active.length" class="activity"
+        >{{ active.length }} 单进行中</span
+      >
+    </div>
     <van-notice-bar
       v-if="s.selectedAddress && !s.selectedAddress.Available"
       text="机器人暂未部署该区域，敬请期待"
       @click="s.addressesOpen = true"
     />
     <button
-      class="hero"
+      class="hero card"
       @click="$router.push(order ? '/orders/' + order.ID : '/orders')"
     >
-      <div class="flex">
-        <small>当前配送 · {{ active.length }} 单进行中</small
-        ><ChevronRight :size="15" />
+      <Topology
+        :region="s.region"
+        :current="order?.Node?.ID"
+        :target="order?.Destination || s.selectedAddress?.Destination"
+        compact
+      />
+      <div class="hero-body">
+        <div class="bar">
+          <h2>
+            {{
+              order
+                ? kinds[order.Kind] + ' · ' + order.Status
+                : '暂无进行中订单'
+            }}
+          </h2>
+          <ChevronRight :size="20" class="muted" />
+        </div>
+        <div v-if="order" class="bar wrap">
+          <small>{{ deliveryPosition(order) }}</small
+          ><b class="eta">{{
+            order.ETA
+              ? '预计 ' + clock(order.ETA).slice(0, 5) + ' 到达'
+              : '查看订单详情'
+          }}</b>
+        </div>
+        <small v-else>查看全部订单</small>
       </div>
-      <h1>
-        {{
-          order ? kinds[order.Kind] + ' · ' + order.Status : '暂无进行中订单'
-        }}
-      </h1>
-      <p v-if="order">
-        <span>{{ order.Address }}</span
-        ><br /><span>
-          {{
-            deliveryPosition(order) === order.Address
-              ? order.Robot || '查看订单详情'
-              : deliveryPosition(order)
-          }}</span
-        >
-      </p>
-      <p v-else>
-        <span>查看全部订单</span><br /><span>
-          {{
-            s.selectedAddress
-              ? '常用地址 · ' +
-                s.selectedAddress.Building +
-                ' ' +
-                s.selectedAddress.Room
-              : '请先选择常用地址'
-          }}</span
-        >
-      </p>
-      <Robot />
     </button>
     <div class="services">
       <button
@@ -76,20 +81,24 @@ const schedules = computed(() =>
         :disabled="!s.current.Parcel"
         @click="$router.push('/parcel')"
       >
-        <i class="parcel"><PackageOpen :size="24" /></i>
+        <span class="bar"
+          ><i class="parcel"><PackageOpen /></i
+          ><ArrowUpRight :size="18" class="muted"
+        /></span>
         <h3>快递代取</h3>
-        <small>{{
-          s.current.Parcel ? '驿站取件，配送到门' : '服务暂停'
-        }}</small>
+        <small>{{ s.current.Parcel ? '驿站取件送到门' : '服务暂停' }}</small>
       </button>
       <button
         class="card service"
         :disabled="!s.current.Waste"
         @click="$router.push('/waste')"
       >
-        <i class="waste"><Recycle :size="24" /></i>
+        <span class="bar"
+          ><i class="waste"><Recycle /></i
+          ><ArrowUpRight :size="18" class="muted"
+        /></span>
         <h3>垃圾收运</h3>
-        <small>{{ s.current.Waste ? '预约班次或即时呼叫' : '服务暂停' }}</small>
+        <small>{{ s.current.Waste ? '即时呼叫或预约' : '服务暂停' }}</small>
       </button>
     </div>
     <div class="bar section">
@@ -101,20 +110,26 @@ const schedules = computed(() =>
         v-for="v in schedules"
         :key="v.ID"
         class="card block"
+        :disabled="
+          !s.current.Waste ||
+          v.Status !== '开放预约' ||
+          v.Start <= s.current.Now ||
+          v.Used >= v.Capacity
+        "
         @click="$router.push('/waste?run=' + v.ID)"
       >
         <div class="bar">
           <div class="flex">
-            <CalendarClock color="#2465ff" :size="18" /><b>{{ v.Name }}</b>
+            <CalendarClock class="link" :size="20" /><b>{{ v.Name }}</b>
           </div>
-          <span
-            :class="['pill', v.Status === '开放预约' ? 'green' : 'orange']"
-            >{{ v.Status }}</span
-          >
+          <span :class="['pill', tone(v.Status)]">{{ v.Status }}</span>
         </div>
         <div class="bar">
           <b>{{ clock(v.Start, true).slice(0, -3) }}</b
-          ><small>余 {{ v.Capacity - v.Used }} / {{ v.Capacity }} 份</small>
+          ><small
+            >余 {{ Math.max(0, v.Capacity - v.Used) }} /
+            {{ v.Capacity }} 份</small
+          >
         </div>
         <p>
           {{
@@ -133,6 +148,8 @@ const schedules = computed(() =>
         </p>
       </button>
     </div>
-    <van-empty v-if="!schedules.length" description="暂无开放班次" /> </template
+    <div v-if="!schedules.length" class="empty card">
+      暂无开放班次
+    </div> </template
   ><van-empty v-else description="暂无开放区域" />
 </template>

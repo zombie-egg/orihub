@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import { showConfirmDialog, showFailToast } from 'vant'
 import { money, useUserStore, clock } from '../packages/store'
 import { post } from '../packages/request'
-import Robot from '../packages/Robot.vue'
+import { PackageOpen, ArrowDown } from 'lucide-vue-next'
 const s = useUserStore(),
   router = useRouter(),
   pool = computed(() => s.all.filter((o) => o.Status === '待接单'))
@@ -23,21 +23,27 @@ async function claim(o: any) {
 }
 </script>
 <template>
-  <div class="hero">
+  <h1 class="screen-title">任务大厅</h1>
+  <div class="hero card hero-body metrics">
     <small>快递员工作台 · {{ s.userInfo.NickName }}</small>
-    <h1>{{ pool.length }} 个可接任务</h1>
+    <h2>
+      <strong>{{ pool.length }}</strong> 个可接任务
+    </h2>
     <p>
       <span>取件后交接至指定柜体</span><br /><span>由机器人完成到门配送</span>
     </p>
-    <Robot />
+    <PackageOpen class="metric-icon" :size="56" />
   </div>
   <div class="section bar">
-    <h2>任务大厅</h2>
+    <h2>可接任务</h2>
     <button @click="s.refresh"><van-icon name="replay" /> 刷新</button>
   </div>
   <div v-for="o in pool" :key="o.ID" class="card block">
     <div class="bar">
-      <h3 style="margin: 0">{{ s.node(o.Point)?.Name }} → {{ o.Address }}</h3>
+      <h3 style="margin: 0">
+        {{ s.node(o.Point)?.Name }}
+        <ArrowDown class="route-arrow" :size="16" /> {{ o.Address }}
+      </h3>
       <b class="link">{{ money(o.Fee) }}</b>
     </div>
     <p>{{ o.Size }}件包裹 × {{ o.Count }} · {{ clock(o.Created, true) }}</p>
@@ -53,5 +59,5 @@ async function claim(o: any) {
       >
     </div>
   </div>
-  <van-empty v-if="!pool.length" description="暂无可接任务" />
+  <div v-if="!pool.length" class="empty card">暂无可接任务</div>
 </template>

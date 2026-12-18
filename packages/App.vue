@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // vue3-vant-mobile App layout adapted for separate builds
-import { computed } from 'vue'
+import { computed, ref, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import useRouteCache from './routeCache'
 import { useUserStore } from './store'
@@ -9,6 +9,13 @@ import Login from './Login.vue'
 import AddressBook from './AddressBook.vue'
 import Brand from './Brand.vue'
 import { role } from './request'
+const media = window.matchMedia('(prefers-color-scheme: dark)')
+const dark = ref(media.matches)
+const update = () => {
+  dark.value = media.matches
+}
+media.addEventListener('change', update)
+onUnmounted(() => media.removeEventListener('change', update))
 const props = defineProps<{ tabs: any[] }>()
 const route = useRoute(),
   router = useRouter(),
@@ -19,7 +26,10 @@ const keepAliveRouteNames = computed(
 )
 </script>
 <template>
-  <van-config-provider theme="light">
+  <van-config-provider
+    :theme="dark ? 'dark' : 'light'"
+    :class="{ 'with-dock': show && !!s.data }"
+  >
     <Login v-if="!s.data" />
     <template v-else>
       <div v-if="show" class="mobile-head bar">
@@ -70,7 +80,7 @@ const keepAliveRouteNames = computed(
         {{ s.live ? '实时更新' : '轮询同步' }} {{ s.time }} · 模拟环境
       </div>
       <AddressBook v-if="role === 'app' && s.addressesOpen" />
-      <TabBar v-if="show" :tabs="tabs" />
+      <TabBar v-if="show" />
     </template>
   </van-config-provider>
 </template>

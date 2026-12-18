@@ -12,6 +12,7 @@ const sizes = [
   [375, 667],
   [390, 844],
   [430, 932],
+  [440, 956],
   [844, 390],
 ]
 try {
@@ -73,7 +74,8 @@ try {
             metrics.right <= width + 1,
           info,
         )
-        if (metrics.tab) assert(Math.abs(metrics.tab - height) <= 1, info)
+        if (metrics.tab)
+          assert(height - metrics.tab >= 7 && height - metrics.tab <= 17, info)
         if (screen === 'address') {
           assert(metrics.bottom <= height + 1, info)
           if (height === 305) {
@@ -145,7 +147,7 @@ try {
     console.log(
       'PASS',
       role,
-      'responsive screens, 320–430 portrait and 844 landscape',
+      'responsive screens, 320–440 portrait and 844 landscape',
     )
     await page.close()
   }
